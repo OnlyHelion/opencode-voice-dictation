@@ -218,3 +218,24 @@ PUBLISHED 2026-12-10 (to-tickets skill; breakdown approved by user with
   (subagent sessions moved + interrupted); delete after the next Desktop
   restart. K:\wt\35 + K:\wt\36 predate this task - left untouched.
 - Hand-check pending; #3 closes on the user's confirmation comment; #4 gated.
+
+## Hand-check passed + #3 closed (2026-12-11)
+
+- User Desktop hand-check PASSED: download dialogs+downloads OK; 30 s
+  dictation with mid-speech silence clean (punctuation/casing on; "I'll
+  I'll" = real stutter, verified with the user - no ghost repeats; "Sorry,
+  that's a hiccup" = the user's own words about the mic); silence ->
+  no-speech toast OK; PTT hold/release OK; settings show only working
+  controls + inert live placeholder OK; decline test skipped at user's
+  choice; zero-sample WAV watch item not exercised (remains a watch item).
+- Decision: insert-at-cursor CONFIRMED as desired ("I might want to add
+  something in the beginning or replace something later") - supersedes
+  the spec's "replaces the composer text" wording; no code change.
+- Quiet speech: close-range whisper picked up fine; whisper at distance
+  weak (mic pickup, not engine) - gain normalisation stays deferred.
+- User gave the go for legacy cleanup: YES - #4 deletes the old whisper
+  runtime dir (~23 MB) + legacy model dir (~1.15 GB); the HF-cache fp32
+  Parakeet export is untouched (separate decision). New \sherpa + \models
+  dirs verified present and untouched afterwards.
+- #3 closed on the tracker with the confirmation comment; #4 unblocked
+  and dispatched (docs/hygiene/commit/push/cleanup, main worktree).
