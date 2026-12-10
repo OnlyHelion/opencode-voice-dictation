@@ -262,3 +262,19 @@ PUBLISHED 2026-12-10 (to-tickets skill; breakdown approved by user with
 - Post-release (user request 2026-12-11): main fast-forwarded to
   parakeet-backend and pushed to origin; CI (main/PR triggers) now runs on
   the new repo. parakeet-backend kept as the integration branch.
+- CI note: pushes to main still queue NO workflow runs (zero ever, incl.
+  the empty-commit retrigger ea8e3b8); workflow active + Actions enabled
+  per API. User to check the Actions tab (option 2).
+
+## Code hygiene round (2026-12-11) - ticket #6
+
+- Three recorded smells fixed in ticket-6-code-hygiene (base ea8e3b8), three DCO
+  commits, hook green each: faaece2 ModelBundle type (four model paths as one; pure
+  modelFilesIn seam, +2 tests, 27/27); 5887d29 shared downloadAndExtract helper
+  (downloadRuntime/downloadModel thin; I/O glue, no pure seam); d02570c SOUND_LEVEL
+  wav.ts -> recorder.ts (only reader: the meter). Behaviour-preserving: same flags,
+  labels, errors, values; gates + hook green; dist rebuilt with source; decline
+  toast + liveDictation untouched. package-lock root-version sync 0.3.1->0.5.0 rode
+  into faaece2 (npm-install side effect). Merge with parakeet-backend: up to date.
+- Coordinator: merged as dd2df3c (--no-ff, hook green 27/27), pushed; #6 closed
+  on coordinator review (no user-visible change -> no hand-check needed).
