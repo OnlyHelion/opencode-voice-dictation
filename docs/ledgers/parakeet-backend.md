@@ -239,3 +239,23 @@ PUBLISHED 2026-12-10 (to-tickets skill; breakdown approved by user with
   dirs verified present and untouched afterwards.
 - #3 closed on the tracker with the confirmation comment; #4 unblocked
   and dispatched (docs/hygiene/commit/push/cleanup, main worktree).
+
+## Ticket #4 execution (2026-12-11, done - released)
+
+- Docs aligned with shipped code + retarget finalised: README (Windows-only
+  Parakeet, new repo URL, settings table w/o model/language, Live dictation
+  section), AGENTS.md invariants (sherpa-onnx, Ipc .parakeet, \sherpa+\models
+  dirs, windows gate), debugging.md (trim + Browse sections removed),
+  docs/agents/* (origin = new repo; bare gh resolves to fork). Commit 1d36f1f.
+- package.json 0.5.0 + metadata -> new repo: acba355; annotated tag v0.5.0
+  (bumps-are-tagged pattern). Gates: 25/25 tests, check clean (oxfmt fixed
+  the README table), bundle green, dist unchanged. Pushed: origin/
+  parakeet-backend 4f35bd7..acba355 + tag v0.5.0 (ls-remote verified).
+- Legacy cleanup (user go): deleted %LOCALAPPDATA%\opencode-dictation\bin
+  (23.9 MB, whisper-era build) + %USERPROFILE%\.local\share\whisper-cpp
+  (1.21 GB, 3 ggml models); \sherpa (80.1 MB) + \models (671.3 MB) verified
+  byte-identical afterwards; HF cache untouched.
+- Left: .githooks Homebrew PATH line; CI = ubuntu + main/PR-only triggers
+  (release-branch push didn't trigger CI); package author "Qonto".
+- Coordinator: #4 + #1 (spec) closed after verification; ledger commits
+  pushed to origin. Spec complete.
