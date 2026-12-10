@@ -278,3 +278,23 @@ PUBLISHED 2026-12-10 (to-tickets skill; breakdown approved by user with
   into faaece2 (npm-install side effect). Merge with parakeet-backend: up to date.
 - Coordinator: merged as dd2df3c (--no-ff, hook green 27/27), pushed; #6 closed
   on coordinator review (no user-visible change -> no hand-check needed).
+
+## Ticket #5 execution (2026-12-11, done - Desktop retest pending)
+
+- Branch ticket-5-shortcut-toast-bug: e204ec8 (#5 fix) + merge fdd6135 with
+  parakeet-backend tip 1475f14. #6 code-hygiene landed mid-flight; integrated
+  clean (one test signature fix: modelDir -> model: ModelBundle). DCO, hook green.
+- Root cause (real-engine probe): quick Ctrl+D tap under PTT -> near-zero
+  recording; <80 samples (5 ms) give the frontend conv input {0,128} and
+  onnxruntime aborts (exit 0xC0000409); transcribe() quoted the raw ANSI stderr
+  line into the toast. >=80 samples decode fine. Spec's zero-sample watch item.
+- Fix (parakeet.ts): transcribe() returns "" for !hasDecodableSamples (guard, no
+  spawn) -> existing "No speech detected" toast; failure quotes sanitised
+  (stripAnsi + engineFailureQuote). wav.ts exports HEADER_BYTES. gui/recorder
+  unchanged. Deviation: sub-5 ms crash guard is a user-authorised narrowing of
+  the removed no-speech gate (ticket #5). Dictation + silence unchanged (e2e).
+- Tests 32/32 (+5 pure-seam); check/bundle green; dist rebuilt. E2e vs spike
+  engine: zero/79 -> "" (guard), 80/silence -> "", clip-fine -> transcript.
+- Coordinator: merged as 143b008 (--no-ff, hook green 32/32), pushed; main
+  fast-forwarded; #5 closed with the evidence comment. Desktop retest item:
+  quick Ctrl+D tap -> "No speech detected", never a raw log.
