@@ -259,3 +259,6 @@ PUBLISHED 2026-12-10 (to-tickets skill; breakdown approved by user with
   (release-branch push didn't trigger CI); package author "Qonto".
 - Coordinator: #4 + #1 (spec) closed after verification; ledger commits
   pushed to origin. Spec complete.
+- Post-release (user request 2026-12-11): main fast-forwarded to
+  parakeet-backend and pushed to origin; CI (main/PR triggers) now runs on
+  the new repo. parakeet-backend kept as the integration branch.
