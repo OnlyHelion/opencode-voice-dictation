@@ -298,3 +298,15 @@ PUBLISHED 2026-12-10 (to-tickets skill; breakdown approved by user with
 - Coordinator: merged as 143b008 (--no-ff, hook green 32/32), pushed; main
   fast-forwarded; #5 closed with the evidence comment. Desktop retest item:
   quick Ctrl+D tap -> "No speech detected", never a raw log.
+
+## Retest round (2026-12-11) - #5 confirmed by user
+
+- User restarted Desktop (new bundle) and re-tested: a random dictated
+  sentence landed clean (happy path); quick Ctrl+D tap while
+  hold-to-dictate is on now behaves ("quick ctrl d works fine").
+- #5's Desktop retest item confirmed; the issue stays closed. Deliberate
+  silence not explicitly retested (fix subagent e2e-verified it against
+  the real engine: 80-sample silence -> empty transcript -> no-speech
+  toast).
+- Branches synced at 39aa372 (main + parakeet-backend). CI: still zero
+  runs on the new repo; user Actions-tab check pending.
