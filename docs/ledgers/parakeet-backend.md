@@ -190,3 +190,31 @@ PUBLISHED 2026-12-10 (to-tickets skill; breakdown approved by user with
   toast); watch items: zero-sample WAV (pass-through, engine behavior
   unknown), very quiet speech, long-clip wait. #3 closes on that
   confirmation; #4 gated behind it.
+
+## Code review round (2026-12-11)
+
+- Two-axis review of main 4f35bd7..6a23e0c (implement-spec step 7); notes:
+  %TEMP%\opencode\opencode-dictation-notes\{standards,spec}-review-parakeet.md.
+- Standards: 5 documented-standard findings, all docs-side (AGENTS.md Key
+  invariants + package.json description + docs/debugging.md contradict the
+  shipped Parakeet code) -> #4's explicit scope (its ticket body assigns
+  them; gated behind hand-check). Smells: liveDictation placeholder
+  SUPPRESSED (spec-mandated); decline-toast duplication FIXED;
+  downloadRuntime/downloadModel duplication, ModelBundle clump, SOUND_LEVEL
+  placement in wav.ts recorded as deferred judgement calls (repo precedent:
+  windows-port left its judgement calls unfixed).
+- Spec: extraction inheriting the 120 s decode timeout FIXED (separate
+  EXTRACTION_TIMEOUT_MS = 600 s); size sanity caps kept (defensible
+  hardening); insert-vs-replace ("replaces the composer text" vs
+  composer.insert) surfaced to the user at hand-check (matches main's
+  non-live behavior + story 13); zero-sample WAV watch item per spec's
+  Further Notes.
+- Fixes commit b9f338f (DCO-signed, hook green, dist rebuilt with source):
+  run() takes the timeout explicitly, extract() uses EXTRACTION_TIMEOUT_MS;
+  gui.tsx decline toast -> shared DECLINE_DESCRIPTION. 25/25 tests.
+- Cleanup: worktrees K:\wt\2 + K:\wt\3 deregistered; branches
+  ticket-2-repo-infra + ticket-3-parakeet-engine deleted (both merged). The
+  empty dirs could not be deleted: a server/PTY-daemon handle holds them
+  (subagent sessions moved + interrupted); delete after the next Desktop
+  restart. K:\wt\35 + K:\wt\36 predate this task - left untouched.
+- Hand-check pending; #3 closes on the user's confirmation comment; #4 gated.
