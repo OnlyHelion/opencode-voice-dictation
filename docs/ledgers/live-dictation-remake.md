@@ -151,3 +151,20 @@ issue19-host-composer.md, issue29-composer-scroll.md).
   clarification asked (were the pre-switch words still in session A on
   return?). NOTHING pushed (main 9 ahead after 2f0a313, 10 after this
   record).
+- #29 ROOT-CAUSED + FIX COMMITTED (~23:05, agent + coordinator): the
+  user's diagnostic repro (filler lines to overflow fast - their idea)
+  ran on 2f0a313: attached OK (scrollers=1 visible=1), pin machine
+  verified live (manual-scroll flip-flop logged), and EVERY reveal
+  logged pin=pinned anchor=none delta=0 while scrollHeight grew
+  144->204 against clientHeight=180, top=0. Root cause: resolveAnchor
+  "none" (focused, caret unusable) -> followReveal 0; the host forces
+  the caret to the END after every store-driven render (selectNodeContents
+  - collapse(false) + addRange) and the caret rect at that boundary is
+    systematically unusable - and a working caret would point at the end
+    anyway. Fix a60568a: "none" falls back to bottom-stick (caret path
+    kept for user typing, where the native reveal scrolls); test rewritten
+    1:1, suite 102/102, diagnostics untouched (anchor=none lines now
+    carry the fallback delta = field proof). No RO-loop errors in the
+    diagnostic run (the 22:55 errors did not recur - watch after the fix,
+    when reveals write). SHORT REPRO PENDING: restart + filler lines +
+    ~30 s speech.
