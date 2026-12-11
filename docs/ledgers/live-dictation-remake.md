@@ -9,8 +9,8 @@ Status: v0.6.0 RELEASED (merge ee79a4e, tag pushed). The v0.6.1 batch
 closed the same night: #16 (quiet-input gain), #19 (composer load-window/
 switch edges), #29 (composer auto-scroll), #31 (a switch ends the
 recording), #32/#33 (toast truncation + audit) - all fixes pushed to
-origin, plus #34 (hold-notice keybind separator). Active: #28 (gated
-on evidence), #30 (hand-check pending). Design-phase rounds, facts, spec
+origin, plus #34 (hold-notice keybind separator) and #30 (no-space
+join). Active: #28 (gated on evidence). Design-phase rounds, facts, spec
 publication, to-tickets, all fix/retest records and the release entry:
 ARCHIVED unchanged -> archive/live-dictation-remake-history.md (ticket
 execution records: archive/live-dictation-remake-tickets.md; diagnosis +
@@ -39,10 +39,12 @@ v0.6.1 close-out session: archive/live-dictation-remake-2026-12-11.md).
   Deferred with reasoning (coordinator-approved): adjacent-cursor
   keep-filling (no caret API; growth rules own mid-flow spacing; the
   deliberate mid-word continuation is the only raw-joining mid-flow
-  suffix) + the non-live final insert (settled behavior). Relabelled
-  ready-for-human; hand-check steps posted (repro + whitespace/
-  punctuation/empty variants + regressions). ec8926a HELD for the
-  push until the hand-check passes. Agent record:
+  suffix) + the non-live final insert (settled behavior). Hand-check
+  PASSED (user, 2026-12-11): all three seam variants render spaced -
+  plain, whitespace-ending (no double), punctuation-ending (space not
+  suppressed); the capital "H" in "Hello" = engine utterance
+  capitalization, not the fix. #30 CLOSED (comment posted, label
+  removed); ec8926a + d2bc4fe pushed. Agent record:
   notes\issue30-no-space-join.md.
 - recordKeys() micro-fix: DONE + VERIFIED + CLOSED: commit 4449042
   (agent-delegated, coordinator-verified - diff + notes read, 104/104
