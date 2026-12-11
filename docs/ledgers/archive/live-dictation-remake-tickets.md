@@ -442,6 +442,12 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   Suite 72/72 (2 out, 2 in), check + bundle green, dist committed. Impl
   notes: %TEMP%\opencode\live-dictation-remake-notes\fix-20-impl.md.
 
+## #21 - MERGED (177412f): auto-append post-edit speech on yield
+
+Replaces #17b's clipboard delivery (user: post-edit words "don't get
+added"). spokenAfter pure seam + finish() yield branch appends at the
+end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
+
 ## Retest 3 (2026-12-11, user) - A core WORKS; B fails (#22); A notice (#23); C/D pass
 
 - A (between-sessions gap fill): words land at the cursor - the core

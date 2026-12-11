@@ -277,23 +277,13 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   reading + empirical protocol if inconclusive); no implementation without
   sign-off.
 
-## #20 - MERGED (05edf47): cursor-following placement (details archived)
+## #20 + #21 - MERGED (05edf47, 177412f) - details archived
 
-Host insert() DOES follow click-placed cursors (source-verified; the
-retest-1 verdict was a confound of the first-placement setText). User
-decisions: first placement = INSERT; cursor-session end = keep words +
-honest notice (no clipboard); contract = click redirects, typing/
-deleting yields. PRIMARY scenario is between sessions (stop, click a
-gap, new dictation -> words at the cursor). Implementation: lastText +
-linear flag, temporal rendered record, insertOutcome accounting; review
-fix c120ec3 guards the cancel restore with lastText (never erases an
-un-ticked edit). Suite 72/72. Details: archive/live-dictation-remake-tickets.md.
-
-## #21 - MERGED (177412f): auto-append post-edit speech on yield
-
-Replaces #17b's clipboard delivery (user: post-edit words "don't get
-added"). spokenAfter pure seam + finish() yield branch appends at the
-end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
+#20: cursor-following placement (host insert() follows click-set cursors,
+source-verified; first placement = INSERT; lastText + linear flag; review
+fix c120ec3 guards the cancel restore). #21: auto-append post-edit speech
+on yield - SUPERSEDED by #25's keep-filling (spokenAfter removed). Details:
+archive/live-dictation-remake-tickets.md.
 
 ## Retest 3 + Retest 4 - ARCHIVED (A/A2/B/C/D pass; freeze -> #24; keep-filling -> #25)
 
@@ -325,20 +315,40 @@ Details in archive/live-dictation-remake-tickets.md.
   going-to flip (same positional-shift mechanism exercised via the
   number reformat).
 
+## #25 MERGED (3c4f5eb via fix-25-keep-filling ec45677) - keep filling
+
+Coordinator review: full diff verified (tick/finish/discard + seams +
+GLOSSARY + tests). yielded -> userEdited + stopped ("empty"|"switch"|
+"race") + sessionKey identity guard (SessionRef.key; per-tick AND
+finish-time - a post-last-tick switch would otherwise deliver into the
+NEW session via the route-following composer handle). Text divergence
+no longer yields: textObservation pure seam -> edited (keep filling at
+cursor) | stop-empty (rendered words + empty box -> one-time notice,
+never re-insert) | unchanged. Race -> stop + unrecorded. finish():
+stopped-empty/switch/identity-mismatch deliver NOTHING; edited includes
+a between-tick divergence term (the linear repair would erase it);
+unedited-linear -> setText repair; everything else -> placeCorrection
+(#23 unchanged). discard(): baseline restore only when !userEdited &&
+stopped undefined. spokenAfter + wordsWithStart REMOVED (#21 delivery
+superseded); alignWords/splitWords kept (#24). GLOSSARY: Yield +
+Auto-append replaced by Keep filling + Stop-on-empty; Baseline/Final
+pass/Cursor session updated. Suite 79 -> 81. Gates green, dist
+committed. Noted for #12: the #23 notice wording ("cursor mode") now
+also covers edited sessions with a broken block - reword.
+
 ## Next
 
-- #25 DISPATCHED (K:\wt\25 fix-25-keep-filling @ 0221d42): keep
-  filling at cursor + clear=stop + session-switch guard; removes the
-  silent yield and #21's spokenAfter/auto-append delivery; finish =
-  linear+unedited repair else placeCorrection; cancel guard is
-  edit-aware. Design + edge list in the dispatch brief and issue #25.
-- Retest after #25 merges: freeze scenario (contractions/numbers
-  passage -> words keep flowing), edit-continues-live, clear=stop +
-  notice, cancel-after-edit leaves text, A/A2/C quick re-verify.
-- #12 (copy + release v0.6.0) gated on that retest. #17/#18/#21/#22/
-  #23/#24 resolve at it (#21's delivery is superseded by #25).
-- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 =
-  trace edges (needs-triage; #25 builds its switch guard on top).
-- Integration branch live-dictation-remake @ 0221d42 + this ledger
-  commit. Worktrees: K:\wt\25 in flight; K:\wt\8-22 + K:\wt\24
-  idle/merged (clean at release).
+- RETEST 5 list delivered (restart Desktop): freeze scenario
+  (contractions/numbers -> words keep flowing); delete-mid-word ->
+  words continue at cursor, stop -> no resurrection + honest notice;
+  type-at-end -> words continue after the typed tail, stop -> splice
+  repair, typed tail survives; clear -> stop notice + no refill;
+  cancel untouched -> baseline, cancel after edit -> text left;
+  A/A2/C quick re-verify.
+- #12 (copy + release v0.6.0) gated on retest 5. Ticket chain at
+  resolution: #17/#21/#22 superseded-by-#25 notes; #18/#23/#24
+  verified by it; #7 spec revision (yield stories -> keep filling);
+  #16 + #19 remain open (post-release / needs-triage).
+- Closed: #13/#14/#15. Integration branch live-dictation-remake @
+  3c4f5eb + this ledger commit. Worktrees K:\wt\8-25 idle/merged
+  (clean at release).
