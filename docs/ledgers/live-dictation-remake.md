@@ -231,3 +231,22 @@ issue19-host-composer.md, issue29-composer-scroll.md).
     is on origin; a9bdeba (#31) HELD locally until its hand-check
     passes. Queue after: #31 hand-check (user restarts Desktop), #28
     still gated on a real occurrence, #30 (no-space join) untouched.
+- #31 HAND-CHECK PARTIAL + #32 FILED (toast truncation, ~23:45,
+  coordinator + agent): the user's switch test confirms the core
+  behavior ("it stopped the diction"); steps 2-3 (words survive, no
+  zombie) still to report. New user report: the switch toast "does not
+  show the whole sentence. It just truncates." asar CSS evidence
+  (probe, method per debugging.md): toast-v2-title = white-space:nowrap
+  - text-overflow:ellipsis (the unminified source also wraps the title
+    in TruncatedText) while toast-v2-description wraps (overflow-wrap:
+    anywhere; word-break:break-word) - the host title is single-line BY
+    DESIGN, descriptions render in full. The plugin's long static notices
+    all ride title: switch 53 chars (observed truncated), clear 47,
+    clipboard fallback 48 (there the truncation hides the important half:
+    that the words were NOT lost). Filed #32 (ready-for-agent, house
+    spec shape): restructure into short title + wrapping description (SDK
+    intent; the decline toasts are the in-repo precedent); exact wording
+    in the issue; one-time semantics unchanged; dynamic error toasts
+    reported, out of scope. The #31 AGENT RESUMED for the fix (gui.tsx
+    context warm; notes file issue32-toast-truncation.md). a9bdeba + the
+    #32 fix push together after the hand-checks clear.
