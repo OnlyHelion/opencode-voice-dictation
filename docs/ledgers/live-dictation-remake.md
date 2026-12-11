@@ -315,7 +315,7 @@ end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
 
 - A (between-sessions gap fill): PASS - words at cursor, NO notice (#23
   works). A2 (mid-session click): PASS. B (auto-append): PASS - no
-  doubling (#22 works). C/D not reported (ask).
+  doubling (#22 works). C (normal repair): PASS. D (cancel): PASS.
 - FREEZE during B (PURE dictation, no edit ever happened): live words
   stopped after "...I'm gonna edit out"; everything else appeared only
   at the final pass. Mechanism CONFIRMED by code-read:
@@ -328,8 +328,10 @@ end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
   content); absorbs the wobble work item.
 - User chose KEEP FILLING AT THE CURSOR for mid-dictation edits (keeps
   live words at the cursor; replaces #17 silent yield + #21 auto-append
-  delivery): -> #25 filed (needs-info; clear-edge question pending:
-  empty composer = refill or stop?). Design sketch in the issue body.
+  delivery) + CLEAR-EDGE DECISION: an empty composer STOPS dictation
+  (deliberate silence beats refilling): -> #25 design COMPLETE
+  (ready-for-agent, blocked-by #24 - serialized, both touch the tick
+  flow). Design sketch in the issue body.
 - #17/#18/#21/#22/#23 stay OPEN: features pass, but #24+#25 change
   delivery semantics again; resolve at the final retest.
 
@@ -337,8 +339,8 @@ end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
 
 - #24 IN FLIGHT (K:\wt\24): freeze fix (probe reproduce -> LCS recovery
   -> tests -> gates).
-- #25 after #24 merges (both touch the tick flow; serialized): user
-  answer on the clear edge pending, then dispatch.
+- #25 after #24 merges (design complete incl. clear=stop; dispatch
+  then): serialized with #24 (tick flow).
 - Retest after #24+#25: A/B/A2 re-verify + freeze scenario (dictate a
   gonna/numbers passage -> words keep flowing) + C (normal repair) + D
   (cancel) confirmation.
