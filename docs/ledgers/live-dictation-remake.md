@@ -296,12 +296,20 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   whether inserts land at the end. Cancel: setText(baseline) when not
   yielded - safe in both layouts. Spatial sessions CANNOT get in-place final
   repair (no delete API).
-- DECISIONS ASKED: (1) first placement setText (status quo) vs insert
-  (follows cursor from word one; stale-cursor risk; investigator recs
-  insert). (2) spatial final pass: keep draft + honest toast vs clipboard.
-  (3) contract sign-off: click = redirect, typing/deleting = yield.
-- Empirical protocol for the user's actual Desktop build (host version
-  unknown) in the notes; delivered with the retest ask.
+- DECISIONS (user, 2026-12-11): (1) FIRST PLACEMENT = INSERT (follows
+  cursor from word one; the "stale cursor" risk is a FEATURE - the user
+  wants dictation to start where the cursor is). (2) SPATIAL END = keep
+  words in place + honest toast (auto-repair off in cursor mode); NO
+  clipboard. (3) CONTRACT CONFIRMED: click = redirect, typing/deleting =
+  yield (#21 auto-append unchanged). CLARIFICATION: the PRIMARY scenario
+  is BETWEEN sessions - stop dictation, click mid-text, start a NEW
+  dictation session; words must land at the cursor held when dictation
+  started (host persists the click cursor per composer draft - covered).
+- Empirical protocol delivered (optional; the post-implementation
+  acceptance test is the real check); user has not reported running it.
+- IMPLEMENTATION DISPATCHED -> K:\wt\20 (fix-20-cursor-insert; sync the
+  branch to the integration tip first; the design notes are the spec;
+  pure seams TDD; gates + dist per repo rules).
 
 ## Next
 
