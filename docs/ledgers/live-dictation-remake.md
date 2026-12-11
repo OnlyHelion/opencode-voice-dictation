@@ -190,55 +190,11 @@ tickets (grilling gate).
 Finished entries #8 (tracer), #9 (final pass), #10 (lifecycle) archived
 unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
 
-## Ticket #11 done (2026-12-11) - cancel-restore + 5-min cap (engine ~400 s ceiling resolved by user decision)
+## Ticket #11 done - ARCHIVED (cancel-restore + 5-min cap; ~400 s engine ceiling resolved by user decision)
 
-- Branch ticket-11-session-semantics. Cancel-restore merged as 7f268b8; the cap
-  fix (27e3d68) merged as 3438b2e. Integration gates green: 49/49, check 0,
-  bundle fresh (30.47 kB). #11 COMPLETE.
-- Cancel-restore (#11's only code change, gui.tsx discard()): capture the live
-  session before endLive, restore the composer to the baseline after endLive
-  sets done (an in-flight decode never writes after it; runUtterance checks
-  done), guarded text !== baseline, best-effort try/catch, cancel toasts
-  nothing. Non-live + toggle-off unchanged (session undefined). Probe1 RED on
-  base / GREEN with restore. #10 immediate-stop-on-cancel preserved.
-- Enter-to-stop: no code - exists + safe. Capture-phase handler blocks a plain
-  Enter during recording||busy and stops; finish() replaces the draft in place.
-  autoSend edge: fires only when the composer is empty (baseline+draft) and
-  sends the cleaned FINAL transcript, never the raw draft (probe2). Both
-  triggers share toggle/start/finish/discard.
-- Cadence observed (probe4, real-time 280 s): 65 sends / 74 busy-skips, max
-  concurrent decodes 1 (no pile-up), update interval 2.0 s early -> 12.1 s late
-  (max 14.1), event-loop drift <=25 ms: graceful + responsive INSIDE the
-  decodable range. Adaptive cadence = spec #7 watch item, not built.
-- CAP acceptance BLOCKED - engine hard ceiling ~400 s. The pinned engine
-  (sherpa-onnx v2.0.4 + Parakeet TDT 0.6b v3 int8, nemo_transducer) decodes
-  395 s OK (5964 chars) but 405/415/420/480/540/590 s FAIL (exit 0xC0000409,
-  onnxruntime self_attn/Add_2 broadcast error - a shape/sequence-length
-  ceiling, fast crash in the first forward pass, not timeout/OOM). COORDINATOR
-  INDEPENDENTLY RE-RAN the bracket: 395 OK / 405 FAIL, reproduced. The resident
-  ws-server dies at the 420 s tick. MAX_SECONDS=600 (wav.ts:2) exceeds the
-  ceiling by ~200 s, so a ~400-600 s recording crashes the final pass AND kills
-  the live server. This is a PRE-EXISTING engine limit (the pre-remake final
-  pass fails past ~400 s too), surfaced by #11's acceptance - NOT caused by the
-  live remake. It falsifies spec #7 user story 23 + "max-utterance-length must
-  cover the 10-minute cap" + the "10-minute recordings" watch item. Scaling
-  facts: RTF 0.028@60s -> 0.062@360s (superlinear); memory ~2.84 GB per 60 s
-  decode, ~5 GB@280s, ~11 GB@360s (no per-utterance leak: 12x60s flat, probe3e)
-  - the spec's ~650 MB-1 GB / RTF ~0.04 were SHORT-CLIP estimates. Beyond-cap
-    assertWav backstop unchanged (probe5). Options (scope decision, none built):
-    lower MAX_SECONDS below ~400 s / graceful guard past the ceiling + upstream
-    model-fix issue / accept + document the limitation.
-- CAP RESOLVED (user decision, 2026-12-11): LOWER the cap to ~5 min. MAX_SECONDS
-  600 -> 300 (wav.ts:2) cascades to MAX_BYTES, the meter auto-stop, the "max 5
-  min" message, and MAX_UTTERANCE_SECONDS (360, under the ceiling). Corrected the
-  four now-false comments that assumed 600 s / RTF ~0.04 (live-server.ts
-  UTTERANCE + MAX_UTTERANCE, parakeet.ts TIMEOUT + EXTRACTION). Tests derive from
-  MAX_SECONDS (wav.test.ts uses MAX_SECONDS+60) so they adapt unchanged; 49/49
-  green. Cap fix 27e3d68, merged 3438b2e. VERIFIED: a 300 s decode = OK in
-  17.6 s (4523 chars), inside the bracketed safe range. Coordinator implemented
-  directly (one constant + comments), not a subagent. Spec #7 + ticket #11 still
-  carry the falsified 10-min claims - to be corrected when tickets resolve.
-- Evidence: %TEMP%\opencode\ticket11-probe\ (probe1-5 + sweep/bracket outputs).
+Details in archive/live-dictation-remake-tickets.md. #11 COMPLETE; spec #7 +
+ticket #11 still carry the falsified 10-min claims - to be corrected when
+tickets resolve.
 
 ## Code-review pass - ARCHIVED (finished): see archive/live-dictation-remake-tickets.md
 
@@ -321,6 +277,32 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   reading + empirical protocol if inconclusive); no implementation without
   sign-off.
 
+## #20 DESIGN DONE - insert() DOES follow clicks; 3 user decisions pending
+
+- Source-verified (anomalyco/opencode v2.2.5 + dev): composer onPointerUp ->
+  updateCursor -> store cursor; insert() = addText splices AT the stored
+  cursor. setText always resets cursor to end. No cursor read in the plugin
+  API. Notes + sources: %TEMP%\opencode\live-dictation-remake-notes\
+  fix-20-cursor-insert.md (fetched upstream files in fix20-probe).
+- RETEST-1 VERDICT OVERTURNED: "insert ignores bare-click positions" (archive
+  #17b entry) is NOT supported by source. Why words landed at the end: the
+  session's FIRST placement is setText(baseline+draft) -> cursor to end; a
+  click before that tick (~2 s after speech onset) is erased. Click AFTER
+  first placement would land mid-text -> post-write check yields.
+- FEASIBLE design (layout-agnostic): rendered becomes a TEMPORAL record;
+  per-tick change detection = text() !== lastText (clicks don't change text
+  -> no yield; typing/deleting -> yield, edits-win kept); extendDraft rides
+  unchanged (temporal); post-insert length accounting; linear flag tracks
+  whether inserts land at the end. Cancel: setText(baseline) when not
+  yielded - safe in both layouts. Spatial sessions CANNOT get in-place final
+  repair (no delete API).
+- DECISIONS ASKED: (1) first placement setText (status quo) vs insert
+  (follows cursor from word one; stale-cursor risk; investigator recs
+  insert). (2) spatial final pass: keep draft + honest toast vs clipboard.
+  (3) contract sign-off: click = redirect, typing/deleting = yield.
+- Empirical protocol for the user's actual Desktop build (host version
+  unknown) in the notes; delivered with the retest ask.
+
 ## Next
 
 - #21 MERGED (177412f, via fix-17c-auto-append 07c8329): user chose AUTO-
@@ -331,14 +313,14 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   path removed. GLOSSARY: yield updated + auto-append entry. Suite 72/72,
   check + bundle green, dist committed. Awaits retest: edit mid-dictation,
   keep speaking, stop -> post-edit words at the end, edited text intact.
-- #20 DESIGN IN FLIGHT (K:\wt\20, ses_d99acb9eaffe005OK9ZVSnKgc3):
-  definitive insert() placement answer + cursor-position rendering design
-  (or honest options map). If clicks CAN anchor insert(), the yield model
-  above may be revisited for cursor-landed sessions.
-- #2 intermittent stalls: HOLD until #20's model decision.
+- #20: answers delivered + 3 decisions asked; on sign-off, implementation
+  brief -> K:\wt\20 (design notes are the spec). Protocol result decides
+  whether the host build matches source.
+- #2 intermittent stalls: HOLD until #20's model lands (tick flow changes).
 - #17/#18/#21 stay OPEN (retest pending). #12 (copy + release v0.6.0) gated
   on all of the above passing retest.
 - Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 = trace
   edges (needs-triage).
-- Integration branch live-dictation-remake @ 177412f. Worktrees K:\wt\8-19
-  - K:\wt\21 idle; K:\wt\20 in flight.
+- Integration branch live-dictation-remake @ 2a44a6c + this ledger commit.
+  Worktrees K:\wt\8-19 and K:\wt\21 idle; K:\wt\20 design-done, awaiting
+  sign-off.

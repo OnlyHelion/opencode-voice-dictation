@@ -346,3 +346,53 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   instant race could replace the stored draft or yield the session);
   composer handle resolves via screen routing at call time (mid-dictation
   session switch).
+
+## Ticket #11 done (2026-12-11) - cancel-restore + 5-min cap (engine ~400 s ceiling resolved by user decision)
+
+- Branch ticket-11-session-semantics. Cancel-restore merged as 7f268b8; the cap
+  fix (27e3d68) merged as 3438b2e. Integration gates green: 49/49, check 0,
+  bundle fresh (30.47 kB). #11 COMPLETE.
+- Cancel-restore (#11's only code change, gui.tsx discard()): capture the live
+  session before endLive, restore the composer to the baseline after endLive
+  sets done (an in-flight decode never writes after it; runUtterance checks
+  done), guarded text !== baseline, best-effort try/catch, cancel toasts
+  nothing. Non-live + toggle-off unchanged (session undefined). Probe1 RED on
+  base / GREEN with restore. #10 immediate-stop-on-cancel preserved.
+- Enter-to-stop: no code - exists + safe. Capture-phase handler blocks a plain
+  Enter during recording||busy and stops; finish() replaces the draft in place.
+  autoSend edge: fires only when the composer is empty (baseline+draft) and
+  sends the cleaned FINAL transcript, never the raw draft (probe2). Both
+  triggers share toggle/start/finish/discard.
+- Cadence observed (probe4, real-time 280 s): 65 sends / 74 busy-skips, max
+  concurrent decodes 1 (no pile-up), update interval 2.0 s early -> 12.1 s late
+  (max 14.1), event-loop drift <=25 ms: graceful + responsive INSIDE the
+  decodable range. Adaptive cadence = spec #7 watch item, not built.
+- CAP acceptance BLOCKED - engine hard ceiling ~400 s. The pinned engine
+  (sherpa-onnx v2.0.4 + Parakeet TDT 0.6b v3 int8, nemo_transducer) decodes
+  395 s OK (5964 chars) but 405/415/420/480/540/590 s FAIL (exit 0xC0000409,
+  onnxruntime self_attn/Add_2 broadcast error - a shape/sequence-length
+  ceiling, fast crash in the first forward pass, not timeout/OOM). COORDINATOR
+  INDEPENDENTLY RE-RAN the bracket: 395 OK / 405 FAIL, reproduced. The resident
+  ws-server dies at the 420 s tick. MAX_SECONDS=600 (wav.ts:2) exceeds the
+  ceiling by ~200 s, so a ~400-600 s recording crashes the final pass AND kills
+  the live server. This is a PRE-EXISTING engine limit (the pre-remake final
+  pass fails past ~400 s too), surfaced by #11's acceptance - NOT caused by the
+  live remake. It falsifies spec #7 user story 23 + "max-utterance-length must
+  cover the 10-minute cap" + the "10-minute recordings" watch item. Scaling
+  facts: RTF 0.028@60s -> 0.062@360s (superlinear); memory ~2.84 GB per 60 s
+  decode, ~5 GB@280s, ~11 GB@360s (no per-utterance leak: 12x60s flat, probe3e)
+  - the spec's ~650 MB-1 GB / RTF ~0.04 were SHORT-CLIP estimates. Beyond-cap
+    assertWav backstop unchanged (probe5). Options (scope decision, none built):
+    lower MAX_SECONDS below ~400 s / graceful guard past the ceiling + upstream
+    model-fix issue / accept + document the limitation.
+- CAP RESOLVED (user decision, 2026-12-11): LOWER the cap to ~5 min. MAX_SECONDS
+  600 -> 300 (wav.ts:2) cascades to MAX_BYTES, the meter auto-stop, the "max 5
+  min" message, and MAX_UTTERANCE_SECONDS (360, under the ceiling). Corrected the
+  four now-false comments that assumed 600 s / RTF ~0.04 (live-server.ts
+  UTTERANCE + MAX_UTTERANCE, parakeet.ts TIMEOUT + EXTRACTION). Tests derive from
+  MAX_SECONDS (wav.test.ts uses MAX_SECONDS+60) so they adapt unchanged; 49/49
+  green. Cap fix 27e3d68, merged 3438b2e. VERIFIED: a 300 s decode = OK in
+  17.6 s (4523 chars), inside the bracketed safe range. Coordinator implemented
+  directly (one constant + comments), not a subagent. Spec #7 + ticket #11 still
+  carry the falsified 10-min claims - to be corrected when tickets resolve.
+- Evidence: %TEMP%\opencode\ticket11-probe\ (probe1-5 + sweep/bracket outputs).
