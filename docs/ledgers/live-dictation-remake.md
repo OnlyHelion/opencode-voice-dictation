@@ -337,27 +337,27 @@ archive/live-dictation-remake-tickets.md.
   retype does NOT revive the session. fix-27-immediate-clear-stop
   28f5664. Gates 81/81 both merges, dist committed.
 
-## Release prep (2026-12-11, user copy pass) - DONE, awaiting go
+## RELEASED v0.6.0 (2026-12-11) - ticket chain closed
 
-- Clear-stop retest: PASS ("it works"; the 2-3 s tick latency -> #27
-  meter detection, merged 5fad34d).
-- User toast reword (their own commit 1928dc8): "because you cleared/
-  switched", "Dictation needs an open session". A stale worktree revert
-  was discarded (restored to HEAD); the mystery author = the user.
-- #12 copy committed 843c103: README (Live dictation section rewritten,
-  5-min cap + engine-ceiling reason, memory, sensitivity floor),
-  settings-page row, settings.ts comment.
-- "Dictation finished" notice REMOVED by user decision (422376c):
-  unrepairable blocks stay placed, silently; README/GLOSSARY/
-  placeCorrection comment updated. Clear/switch notices stay.
-- User question: live words "not filling in sometimes" after the server
-  reloads -> answered: the ~120 s idle-resident window + warmServer
-  overlap cover back-to-back sessions; the cold-start lag itself is
-  unaddressed -> proposed #28 post-v0.6.0 (pre-warm / longer window /
-  warming pill state).
-- RELEASE PENDING USER GO: merge live-dictation-remake -> main, bump
-  0.6.0 (chore commit + annotated tag v0.6.0), push origin main + tag,
-  close #7-#12/#17/#18/#21/#22/#23 (#7 spec revision; #16/#19 stay
-  open), clean worktrees K:\wt\8-27.
-- Integration branch live-dictation-remake @ 422376c + this ledger
-  commit. Closed: #13/#14/#15/#24/#25/#26/#27.
+- Clear-stop retest PASS ("it works"); the 2-3 s tick latency -> #27
+  (meter detection, 5fad34d). User toast reword = their own commit
+  1928dc8 (a stale worktree revert was discarded; mystery author = the
+  user). #12 copy 843c103 (README/settings/GLOSSARY per the checklist).
+  "Dictation finished" notice REMOVED by user decision (422376c):
+  unrepairable blocks stay placed, silently.
+- New user report: live words stop mid-session (server alive, no toast,
+  final pass delivers everything, correlates with a prior idle). -> #28
+  rewritten: prime suspect the growth-rule deadlock (#24 residual risk
+  2: short rendered head + stable revisions keep LCS coverage < 0.75 ->
+  every tick silently rejected); secondary suspect the silent race stop.
+  The window side logged NOTHING per tick, so tick-decision diagnostics
+  shipped IN 0.6.0 (7cab265: consecutive-reject counter + lengths, race
+  lengths, empty-decode and server-death reasons -> renderer.log).
+  Fix targeted at v0.6.1 with that evidence.
+- Release mechanics: merge ee79a4e, bump fe3ac00 (0.6.0 + description),
+  annotated tag v0.6.0, pushed origin main + tag. Chain closed: #7-#12,
+  #20-#23, #25 (plus #17/#18/#24/#26/#27 earlier). Open BY DESIGN: #16
+  (quiet-input gain, post-release), #19 (switch delivery, needs-triage),
+  #28 (the hitch, v0.6.1).
+- Worktrees K:\wt\* removed; merged fix-_/ticket-_ branches deleted.
+  Working tree on main.
