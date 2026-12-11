@@ -180,8 +180,8 @@ tickets (grilling gate).
   - #12 Docs and copy go live; release hygiene (v0.6.0) - blocked by #11;
     GATED on the user Desktop hand-check (spec #7 watch list), mirroring
     the #3->#4 pattern.
-  All five are native sub-issues of #7; parent #7 untouched (OPEN,
-  ready-for-agent).
+    All five are native sub-issues of #7; parent #7 untouched (OPEN,
+    ready-for-agent).
 - Serialization rationale (approved): T2/T3/T4 all edit the window + main
   live modules; parallel worktrees would collide at integration; the linear
   chain keeps merges clean. No prefactor identified (seams are clean
