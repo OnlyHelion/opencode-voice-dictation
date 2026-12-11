@@ -311,15 +311,20 @@ suite 57/57. Details: archive/live-dictation-remake-tickets.md.
 
 ## Next
 
-- #17 is the frontier: pending USER DECISIONS (final-pass policy for edited
-  sessions; release timing - fix before v0.6.0 or ship then fix). Then
-  dispatch implementer (design + host-behaviour probes + implement + spec
-  revision note), retest, then #12 (copy per its checklist comment; release
-  hygiene v0.6.0), resolve #8-#12 (cap decision on #7/#11), clean up
-  worktrees K:\wt\8-15.
-- Fix round complete: #13 closed, #14 closed (retest passed), #15 closed.
-  #16 = quiet-input gain, post-v0.6.0.
-- Integration branch live-dictation-remake @ e842c09. Worktrees K:\wt\8-15
-  all idle (cleanup after release).
+- USER DECISIONS on #17 (2026-12-11): (1) EDITS WIN - when the user takes
+  over the composer mid-dictation, dictation stops writing there (recording
+  continues); at the end the edited text is kept + a notice that the
+  auto-repair was skipped. (2) FIX #17 FIRST - v0.6.0 waits for #17 + its
+  retest.
+- #17 dispatched -> K:\wt\17 fix-17-growth-only-draft (growth-only rendering
+  - non-destructive insert writes + verify-and-yield takeover detection;
+    tdd seams; edge cases flagged: first-write cursor, cancel-after-edit).
+- After #17 merges: retest (growth-only; mid-dictation edits survive; final
+  policy; cancel/Enter/poison unchanged), then #12 (copy per its checklist +
+  #17 behaviour), release hygiene v0.6.0, resolve #8-#12 + spec #7 (cap
+  decision; #17 spec revision), clean up worktrees K:\wt\8-17.
+- Fix round complete: #13/#14/#15 closed. #16 = quiet-input gain, post-0.6.0.
+- Integration branch live-dictation-remake @ e2fbfc6. Worktrees K:\wt\8-15
+  idle (cleanup after release); K:\wt\17 in flight.
 - Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
   ticket{8,9,10,11}-probe\; review notes code-review-*.md.
