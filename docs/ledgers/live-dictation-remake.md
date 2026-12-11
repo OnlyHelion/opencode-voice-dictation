@@ -281,22 +281,43 @@ SOUND_LEVEL move.
   bodies at %TEMP%\opencode\live-dictation-remake-notes\issue-*.md; #13 also
   carries the final-transcript clarification as a comment.
 
+## Fix #14 merged (2026-12-11) - discoverable cancel
+
+- fix-14-cancel-discoverability 1af3586, merged 150df90 (--no-ff). Suite 57/57
+  (+8 tests in test/keys.test.ts for the new pure predicates src/keys.ts),
+  check + bundle green, dist committed with source.
+- Shipped: bare Escape while recording cancels (capture-phase handler,
+  symmetric with Enter); scoped to the recording window only - busy/final-pass
+  passes through (the final write is unconditional, cancel would be an
+  illusion), host keeps Escape everywhere else (dialogs/palette/panels),
+  IME-safe (composing Escape = preedit cancel). Visible Cancel pill (id
+  "cancel") while dictating; listening-pill title hints "Esc to cancel";
+  palette command kept. Trade-off: not user-rebindable (command-bind syntax
+  for a bare key unevidenced; a global bind would swallow the host's dismiss
+  key) - mitigated by the visible pill.
+- PTT: Escape cancels during a hold too; verified release() cannot resurrect
+  (recording undefined after discard -> keyup no-ops, held clears, repeat
+  guards restarts).
+- Coordinator verified: diff re-read; pill-order claim checked against
+  registries.d.ts:625 (order default 0, ties keep contribution order; status
+  pill contributed first, intro order 1). Pre-check OK, awaiting user retest.
+
 ## Next
 
-- Hand-check loop step 2/3 IN FLIGHT: #13 -> K:\wt\13 fix-13-draft-churn
-  (ses_d9b12fa4fffePuJvIV2Yi6UEQK; word-loss pipeline vs model-miss + churn
-  quantification; stitching deviations need coordinator sign-off), #14 ->
-  K:\wt\14 fix-14-cancel-discoverability (ses_d9b12fa4fffe7Je8357AzknMjb;
-  Escape bind vs pill affordance, PTT interaction). #15 QUEUED for the next
-  open slot (measure engine RSS: bounded arena vs leak; "grows while idle"
-  suspicious; probe3e-leak.mjs + ticket11-probe assets reusable). Notes:
-  fix-13-investigation.md, fix-14-cancel-log.md; probes fix13-probe\.
-- Per merge: verify the diff, --no-ff into live-dictation-remake, ledger
-  entry (archive when >20 KB), rebuild dist. Then a short numbered retest
-  list; only the user's result passes. After the hand-check passes: #12
-  (docs/copy 5-min cap + engine ceiling; release v0.6.0), resolve tickets
-  (cap decision on #7/#11), clean up worktrees K:\wt\8-14.
-- Integration branch live-dictation-remake @ cb13ee0. Worktrees K:\wt\8-11 +
-  K:\wt\cr done (cleanup after release); K:\wt\13 + K:\wt\14 in flight.
+- Hand-check loop step 2/3: #13 IN FLIGHT -> K:\wt\13 fix-13-draft-churn
+  (ses_d9b12fa4fffePuJvIV2Yi6UEQK; word-loss pipeline-vs-model + churn
+  quantification; stitching deviations need sign-off). #14 DONE, merged
+  150df90. #15 IN FLIGHT -> K:\wt\15 fix-15-engine-memory
+  (ses_d9b1066eeffedmKcjbt8vLcFkx; RSS bounded-vs-leak measurement, gate
+  check, our-side accumulation read). Notes: fix-13-investigation.md,
+  fix-14-cancel-log.md, fix-15-memory-log.md; probes fix13-probe\,
+  fix15-probe\.
+- Per merge: verify the diff, --no-ff, ledger entry (archive when >20 KB),
+  rebuild dist. After all three: short numbered retest list; only the user's
+  result passes. Then #12 (docs/copy 5-min cap + engine ceiling; release
+  v0.6.0), resolve tickets (cap decision on #7/#11), clean up worktrees
+  K:\wt\8-15.
+- Integration branch live-dictation-remake @ 150df90. Worktrees K:\wt\8-11 +
+  K:\wt\cr done (cleanup after release); K:\wt\13 + K:\wt\15 in flight.
 - Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
   ticket{8,9,10,11}-probe\; review notes code-review-*.md.
