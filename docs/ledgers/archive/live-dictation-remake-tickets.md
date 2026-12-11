@@ -155,3 +155,59 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   memory ~1 GB+) filed as issues #13/#14/#15; the code-grounded details and
   the clarifying Q&A are preserved in the fix-round entries below and the
   issue bodies/comments.
+
+## Fix #14 done (2026-12-11) - discoverable cancel
+
+- fix-14-cancel-discoverability 1af3586, merged 150df90 (--no-ff). Suite 57/57
+  (+8 tests in test/keys.test.ts for the new pure predicates src/keys.ts),
+  check + bundle green, dist committed with source.
+- Shipped: bare Escape while recording cancels (capture-phase handler,
+  symmetric with Enter); scoped to the recording window only - busy/final-pass
+  passes through (the final write is unconditional, cancel would be an
+  illusion), host keeps Escape everywhere else (dialogs/palette/panels),
+  IME-safe (composing Escape = preedit cancel). Visible Cancel pill (id
+  "cancel") while dictating; listening-pill title hints "Esc to cancel";
+  palette command kept. Trade-off: not user-rebindable (command-bind syntax
+  for a bare key unevidenced; a global bind would swallow the host's dismiss
+  key) - mitigated by the visible pill.
+- PTT: Escape cancels during a hold too; verified release() cannot resurrect
+  (recording undefined after discard -> keyup no-ops, held clears, repeat
+  guards restarts).
+- Coordinator verified: diff re-read; pill-order claim checked against
+  registries.d.ts:625 (order default 0, ties keep contribution order; status
+  pill contributed first, intro order 1). Pre-check OK, awaiting user retest.
+
+## Fix #13 resolved (2026-12-11) - analysis only, no code changes
+
+- Subagent K:\wt\13: no source changes, tree clean @ cb13ee0, gates green.
+  Notes: fix-13-investigation.md; probes fix13-probe\ (real TTS speech + CLI
+  decodes).
+- WORD LOSS root cause: not a pipeline bug, not a general model miss.
+  Normal-volume trailing "Alright." kept 4/4 decodes. Parakeet misses
+  trailing words below ~peak 0.010 (-40 dBFS) even in COMPLETE audio
+  (sensitivity floor). trimTrailingSilence additionally cuts a trailing word
+  whose every sample peaks <= SOUND_LEVEL (0.01), keeping lastLoud + 300 ms;
+  bites only in a razor-thin ~0.011 band (pad 300->600 ms recovers that
+  level). The recording -> WAV -> final-pass path traced clean (no gaps).
+- USER CORRECTION (follow-up Q&A): the lost "alright" APPEARED in the live
+  draft, then a later rewrite removed it a second later (final transcript
+  lacked it too) - not "never heard"; marginal-word decode inconsistency
+  across buffer contexts.
+- CHURN quantified: 35 s passage, 4 s-step decodes: word change per tick 52%
+  early -> 14% late; word count monotonic 11->81; head stable; changes =
+  appended words + single-word tail self-corrections + punctuation.
+  collectSamples verified whole-buffer from sample 0 (no bug). Designed
+  wholesale re-decode; spec Further Notes 209-210: "the model settling -
+  expected, not a bug." Option (ii) keep-if-shrinks is a NO-OP (transcript
+  never shrinks) or harmful (freezes on revision); only real reducers are
+  (iii) stitching (spec-rejected) or (iv) cadence (product trade-off).
+- DECISIONS (coordinator, 2026-12-11): churn ACCEPT + DOCUMENT (spec stance).
+  Word loss -> filed #16 (quiet-input gain/normalisation, post-v0.6.0,
+  ready-for-agent; the spec's deferred evidence is in). Sensitivity floor
+  (~peak 0.010 trailing) goes in #12's copy. No v0.6.0 code change for #13;
+  pad bump rejected (the word was audible - decoded once - so trim was not
+  the mechanism). #13 resolved + closed with a resolution comment.
+- Also from the Q&A: user saw memory "rise to almost 7000mb there for a
+  second while doing nothing" - process unconfirmed, possible probe
+  contamination (investigator engines were running); forwarded to #15 as a
+  hint (peak RSS during long decodes, idle-window check, multi-process check).

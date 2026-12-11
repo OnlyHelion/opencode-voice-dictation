@@ -254,66 +254,36 @@ SOUND_LEVEL move.
   undiscoverable), #15 (engine memory ~1 GB+). Full grounding archived with
   the code-review entry.
 
-## Fix #13 investigation (2026-12-11) - analysis only, no code changes
+## Fix #13 - RESOLVED + CLOSED (details archived)
 
-- Subagent K:\wt\13: no source changes, tree clean @ cb13ee0, gates green.
-  Notes: fix-13-investigation.md; probes fix13-probe\ (real TTS speech + CLI
-  decodes).
-- WORD LOSS root cause: not a pipeline bug, not a general model miss.
-  Normal-volume trailing "Alright." kept 4/4 decodes. Parakeet misses
-  trailing words below ~peak 0.010 (-40 dBFS) even in COMPLETE audio
-  (sensitivity floor). trimTrailingSilence additionally cuts a trailing word
-  whose every sample peaks <= SOUND_LEVEL (0.01), keeping lastLoud + 300 ms;
-  bites only in a razor-thin ~0.011 band (pad 300->600 ms recovers that
-  level). The user's soft "alright" fell below the floors: live gate never
-  fired + final inaudible/trimmed. Real fix = quiet-input gain/normalisation
-  - spec Out of Scope "pending hand-check evidence" (lines 194-195); THIS is
-    that evidence -> USER DECISION.
-- CHURN quantified: 35 s passage, 4 s-step decodes: word change per tick 52%
-  early -> 14% late; word count monotonic 11->81; head stable; changes =
-  appended words + single-word tail self-corrections + punctuation.
-  collectSamples verified whole-buffer from sample 0 (no bug). Designed
-  wholesale re-decode; spec Further Notes 209-210: "the model settling -
-  expected, not a bug." Option (ii) keep-if-shrinks is a NO-OP (transcript
-  never shrinks) or harmful (freezes on revision); only real reducers are
-  (iii) stitching (spec-rejected) or (iv) cadence (product trade-off)
-  -> USER DECISION.
+Churn accept + document (spec stance: "the model settling - expected, not a
+bug"; 52% -> 14% per-tick change, head stable, word count grows). Word loss
+-> #16 filed (quiet-input gain/normalisation, post-v0.6.0); user correction
+on record (the word appeared, then a rewrite removed it - marginal-word
+decode inconsistency); sensitivity floor (~peak 0.010 trailing) goes in #12's
+copy. No v0.6.0 code change. Details: archive/live-dictation-remake-tickets.md.
 
-## Fix #14 merged (2026-12-11) - discoverable cancel
+## Fix #14 - MERGED 150df90 (details archived)
 
-- fix-14-cancel-discoverability 1af3586, merged 150df90 (--no-ff). Suite 57/57
-  (+8 tests in test/keys.test.ts for the new pure predicates src/keys.ts),
-  check + bundle green, dist committed with source.
-- Shipped: bare Escape while recording cancels (capture-phase handler,
-  symmetric with Enter); scoped to the recording window only - busy/final-pass
-  passes through (the final write is unconditional, cancel would be an
-  illusion), host keeps Escape everywhere else (dialogs/palette/panels),
-  IME-safe (composing Escape = preedit cancel). Visible Cancel pill (id
-  "cancel") while dictating; listening-pill title hints "Esc to cancel";
-  palette command kept. Trade-off: not user-rebindable (command-bind syntax
-  for a bare key unevidenced; a global bind would swallow the host's dismiss
-  key) - mitigated by the visible pill.
-- PTT: Escape cancels during a hold too; verified release() cannot resurrect
-  (recording undefined after discard -> keyup no-ops, held clears, repeat
-  guards restarts).
-- Coordinator verified: diff re-read; pill-order claim checked against
-  registries.d.ts:625 (order default 0, ties keep contribution order; status
-  pill contributed first, intro order 1). Pre-check OK, awaiting user retest.
+Discoverable cancel: bare Escape while recording + visible Cancel pill +
+hinted listening-pill title; new src/keys.ts pure predicates + 8 tests,
+suite 57/57. Details: archive/live-dictation-remake-tickets.md.
 
 ## Next
 
-- #13 INVESTIGATED (analysis only, no code): both outcomes are USER DECISIONS
-  (asked 2026-12-11): (1) word loss -> gain/normalisation now vs defer to
-  v0.7 + document the floor vs pad bump; (2) churn -> accept + document
-  (spec stance) vs first-render cadence tweak. #15 IN FLIGHT -> K:\wt\15
-  fix-15-engine-memory (ses_d9b1066eeffedmKcjbt8vLcFkx; RSS bounded-vs-leak).
-  #14 DONE (merged 150df90).
-- After decisions + #15 land: act (new ticket / doc note / small fix), merge,
-  rebuild, then a short numbered retest list; only the user's result passes.
-  Then #12 (docs/copy 5-min cap + engine ceiling; release v0.6.0), resolve
-  tickets (cap decision on #7/#11), clean up worktrees K:\wt\8-15.
-- Integration branch live-dictation-remake @ 808180f. Worktrees: K:\wt\8-11 +
-  K:\wt\cr done (cleanup after release); K:\wt\13 clean @ cb13ee0 (no changes,
-  awaiting decision); K:\wt\15 in flight.
+- #13 RESOLVED + CLOSED (churn accept + document; gain scheduled as #16,
+  post-v0.6.0). #14 merged (150df90). #15 IN FLIGHT -> K:\wt\15
+  fix-15-engine-memory (ses_d9b1066eeffedmKcjbt8vLcFkx); follow-up sent with
+  the 7000 MB sighting (peak RSS during long decodes, idle-window check,
+  multi-process check).
+- After #15 lands: verify + merge, ledger, rebuild dist, then a short
+  numbered retest list (#14 cancel affordances + overall behaviour; the
+  7000 MB sighting addressed by #15's findings). Then #12 (docs/copy: 5-min
+  cap, engine ceiling, churn-is-expected, sensitivity floor; release v0.6.0),
+  resolve the remaining tickets (#8-#12, #14, #15; cap decision on #7/#11),
+  clean up worktrees K:\wt\8-15.
+- Integration branch live-dictation-remake @ 34f4121. Worktrees: K:\wt\8-11 +
+  K:\wt\cr done (cleanup after release); K:\wt\13 clean @ cb13ee0 (no changes
+  - #13 resolved by decision); K:\wt\15 in flight.
 - Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
   ticket{8,9,10,11}-probe\; review notes code-review-*.md.
