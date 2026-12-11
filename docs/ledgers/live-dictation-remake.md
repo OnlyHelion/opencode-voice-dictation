@@ -27,12 +27,15 @@ v0.6.1 close-out session: archive/live-dictation-remake-2026-12-11.md).
   %APPDATA%\ai.opencode.desktop\logs\<UTC>\renderer.log.
 - #30 (no-space join, needs-triage): baseline + words join raw ("my
   unsent prompthello there"). Untouched.
-- recordKeys() micro-fix (user decision pending): joins keybind parts
-  with "" - the PTT hold toast renders "Hold CtrlD while you talk".
-  One-line fix (join with a separator). Context: the pill's keys hint
-  was dropped deliberately Dec 7 (fb35219, "settled lane design",
-  upstream anomalyco/opencode#68797); the keybind still shows in the
-  Dictation settings page + the command palette.
+- recordKeys() micro-fix: user decision "Fix it." (2026-12-11) - filed
+  as #34 (ready-for-agent), agent dispatched (resumed; notes file
+  issue34-recordkeys-separator.md). join("") renders "Hold CtrlD while
+  you talk" in the PTT hold notice; fix = host-consistent separator
+  (SDK formatter preferred if one exists, else " + " matching the host
+  display). Context: the pill's keys hint was dropped deliberately
+  Dec 7 (fb35219, "settled lane design", upstream anomalyco/opencode#68797);
+  the keybind still shows in the Dictation settings page + the command
+  palette.
 - #29 optional focused retest: offered, user skipped (issue closed; the
   focused path is unit-tested + shares the field-proven bottom math).
 
