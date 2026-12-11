@@ -319,3 +319,30 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   you started editing - is on the clipboard." Composer untouched.
   Auto-appending post-yield speech = follow-up option pending user feedback.
   Gates 63/63 + check + bundle green, dist committed.
+
+## Fix #18 merged (2026-12-11) - growth rule: sig-prefix + single-word recovery
+
+- fix-18-growth-rule 32e1d6e, merged aeb2ca2 (--no-ff). Suite 71/71 (+8
+  tests), check + bundle green, dist committed. GLOSSARY updated.
+- Quantification (fix18-probe, 72 s TTS, 2 s steps): the raw startsWith
+  rule rendered 2x in 70 s (97/163 words never rendered) - a retro-fitted
+  period locked the head and rejected EVERY later tick. 33 rejected ticks =
+  12 punctuation/whitespace-only + 21 single-word flip-flops, zero rephrases.
+- NEW RULE (extendDraft): (1) sig-prefix extension - head comparison on
+  significant chars only (letters+digits, case-folded); suffix = the
+  decode's raw tail after the mapped head; mid-word continuation only on
+  genuine completion; rendered punctuation kept, one-space separation
+  ("hello. world", never "hello., world"). (2) single-word-revision
+  recovery - exactly one revised word, others align 1:1, decode grows in
+  words, tail does not duplicate the revised word -> append the new words;
+  the revised word keeps what was rendered. k>=2 recovery measured WORSE -
+  rejected. Result: 13 renders, every tick renders @2-26 s (max gap 2 s),
+  rate 0.19/s vs 0.03/s. Rendered words never rewritten; glue/yield/
+  final-pass untouched (coordinator hand-traced the edge cases).
+- RESIDUAL RISK: re-freeze if >=2 word revisions hit one decode (probe
+  passage @28 s); final pass repairs. Watch in retest.
+- Secondary read-only trace -> filed (needs-triage, #19): baseline captured
+  from composer.text() which is empty until the stored draft loads (start-
+  instant race could replace the stored draft or yield the session);
+  composer handle resolves via screen routing at call time (mid-dictation
+  session switch).

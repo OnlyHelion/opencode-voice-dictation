@@ -293,43 +293,43 @@ CONFIRMED; slowness -> #18. Details: archive/live-dictation-remake-tickets.md.
 Details in archive/live-dictation-remake-tickets.md. #17 stays OPEN (retest);
 #17b merged d4d6303; slowness -> #18.
 
-## Fix #18 merged (2026-12-11) - growth rule: sig-prefix + single-word recovery
+## Fix #18 - MERGED aeb2ca2 (details archived)
 
-- fix-18-growth-rule 32e1d6e, merged aeb2ca2 (--no-ff). Suite 71/71 (+8
-  tests), check + bundle green, dist committed. GLOSSARY updated.
-- Quantification (fix18-probe, 72 s TTS, 2 s steps): the raw startsWith
-  rule rendered 2x in 70 s (97/163 words never rendered) - a retro-fitted
-  period locked the head and rejected EVERY later tick. 33 rejected ticks =
-  12 punctuation/whitespace-only + 21 single-word flip-flops, zero rephrases.
-- NEW RULE (extendDraft): (1) sig-prefix extension - head comparison on
-  significant chars only (letters+digits, case-folded); suffix = the
-  decode's raw tail after the mapped head; mid-word continuation only on
-  genuine completion; rendered punctuation kept, one-space separation
-  ("hello. world", never "hello., world"). (2) single-word-revision
-  recovery - exactly one revised word, others align 1:1, decode grows in
-  words, tail does not duplicate the revised word -> append the new words;
-  the revised word keeps what was rendered. k>=2 recovery measured WORSE -
-  rejected. Result: 13 renders, every tick renders @2-26 s (max gap 2 s),
-  rate 0.19/s vs 0.03/s. Rendered words never rewritten; glue/yield/
-  final-pass untouched (coordinator hand-traced the edge cases).
-- RESIDUAL RISK: re-freeze if >=2 word revisions hit one decode (probe
-  passage @28 s); final pass repairs. Watch in retest.
-- Secondary read-only trace -> filed (needs-triage): baseline captured from
-  composer.text() which is empty until the stored draft loads (start-instant
-  race could replace the stored draft or yield the session); composer handle
-  resolves via screen routing at call time (mid-dictation session switch).
+Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
+
+- single-word-revision recovery. Probe: 2 renders/70 s -> every tick renders,
+  max gap 2 s. Residual: >=2 simultaneous word revisions can still stall.
+  Suite 71/71. Details: archive/live-dictation-remake-tickets.md.
+
+## Retest 2 (2026-12-11, user) - #3/#4/#6 PASS; cursor-position requirement = #20
+
+- #3 growth-only PASS ("text grows at the end"). #4 clean-session repair PASS
+  ("much better, the text isnt always visually changed"). #6 cancel PASS.
+- #5: yield + notice + clipboard all work (screenshot), but "anything i say
+  after doesnt get added" - the clipboard delivery did not read as "added";
+  user decision pending: keep clipboard (clearer notice?) vs auto-append
+  post-edit speech at the end.
+- #2 speed: better but INTERMITTENT ("some things goes very fast and some
+  things goes very slow... stopped... back") - residual multi-word-revision
+  stalls (+ possible warm-up). HOLD: the cursor-position model (#20) may
+  reshape rendering; fixing speed in isolation could be wasted.
+- NEW REQUIREMENT (#20 filed, dispatched -> K:\wt\20 fix-20-cursor-insert):
+  user wants speech to FILL TEXT AT THE CURSOR ("speak in test two by moving
+  the cursor" - words landed at the end instead). Crux: does host insert()
+  follow CLICK-set cursor positions? Retest-1 said no but may be confounded
+  by the first-placement setText path. DESIGN-first task (upstream source
+  reading + empirical protocol if inconclusive); no implementation without
+  sign-off.
 
 ## Next
 
-- #18 MERGED (aeb2ca2): growth rule renders past punctuation retro-fits and
-  single-word revisions (probe: 2 renders/70 s -> every tick renders, max
-  gap 2 s). #17b merged (d4d6303): clipboard delivery on yield.
-- NOW: combined retest list delivered (Desktop restart; growth-rule speed;
-  clean-session final repair; yield + clipboard delivery of post-edit
-  speech; cancel unchanged; watch for a mid-session stall = the residual
-  > =2-revision re-freeze risk). Only the user's result passes.
-- After retest passes: close #17 + #18; #12 (copy per checklist + #17/#18
-  behaviour; bump 0.6.0 + annotated tag + push); resolve #8-#12 + spec #7
-  (cap decision; #17 spec revision); clean up worktrees K:\wt\8-19.
-- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0.
-- Integration branch live-dictation-remake @ aeb2ca2.
+- #20 DESIGN IN FLIGHT (K:\wt\20): definitive insert() placement answer +
+  cursor-position rendering design (or honest options map). User decision
+  pending on clipboard-vs-auto-append (#5).
+- #2 intermittent stalls: HOLD until #20's model decision.
+- #17/#18 stay OPEN (retest 2 partial: #2 intermittent). #12 (copy +
+  release v0.6.0) gated on all of the above passing retest.
+- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 = trace
+  edges (needs-triage).
+- Integration branch live-dictation-remake @ 8d746e2. Worktrees K:\wt\8-19
+  idle; K:\wt\20 in flight.
