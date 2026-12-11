@@ -396,3 +396,48 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   directly (one constant + comments), not a subagent. Spec #7 + ticket #11 still
   carry the falsified 10-min claims - to be corrected when tickets resolve.
 - Evidence: %TEMP%\opencode\ticket11-probe\ (probe1-5 + sweep/bracket outputs).
+
+## #20 insert() DOES follow clicks (source-verified); decided, implemented, merged
+
+- Source-verified (anomalyco/opencode v2.2.5 + dev): composer onPointerUp ->
+  updateCursor -> store cursor; insert() = addText splices AT the stored
+  cursor. setText always resets cursor to end. No cursor read in the plugin
+  API. Notes + sources: %TEMP%\opencode\live-dictation-remake-notes\
+  fix-20-cursor-insert.md (fetched upstream files in fix20-probe).
+- RETEST-1 VERDICT OVERTURNED: "insert ignores bare-click positions" (archive
+  #17b entry) is NOT supported by source. Why words landed at the end: the
+  session's FIRST placement is setText(baseline+draft) -> cursor to end; a
+  click before that tick (~2 s after speech onset) is erased. Click AFTER
+  first placement would land mid-text -> post-write check yields.
+- FEASIBLE design (layout-agnostic): rendered becomes a TEMPORAL record;
+  per-tick change detection = text() !== lastText (clicks don't change text
+  -> no yield; typing/deleting -> yield, edits-win kept); extendDraft rides
+  unchanged (temporal); post-insert length accounting; linear flag tracks
+  whether inserts land at the end. Cancel: setText(baseline) when not
+  yielded - safe in both layouts. Spatial sessions CANNOT get in-place final
+  repair (no delete API).
+- DECISIONS (user, 2026-12-11): (1) FIRST PLACEMENT = INSERT (follows
+  cursor from word one; the "stale cursor" risk is a FEATURE - the user
+  wants dictation to start where the cursor is). (2) SPATIAL END = keep
+  words in place + honest toast (auto-repair off in cursor mode); NO
+  clipboard. (3) CONTRACT CONFIRMED: click = redirect, typing/deleting =
+  yield (#21 auto-append unchanged). CLARIFICATION: the PRIMARY scenario
+  is BETWEEN sessions - stop dictation, click mid-text, start a NEW
+  dictation session; words must land at the cursor held when dictation
+  started (host persists the click cursor per composer draft - covered).
+- Empirical protocol delivered (optional; the post-implementation
+  acceptance test is the real check); user has not reported running it.
+- IMPLEMENTED + MERGED (fix-20-cursor-insert 2ce8ed3 + review fix c120ec3,
+  merged 05edf47). State: lastText + linear flag; rendered = temporal record;
+  tick: text() !== lastText -> yield (clicks don't change text); FIRST
+  PLACEMENT = insert; post-insert insertOutcome accounting (race -> yield,
+  mid-text -> spatial, no yield). finish(): linear -> setText repair;
+  spatial -> keep + honest toast (no clipboard); yielded -> #21 auto-append.
+  discard(): restore baseline only when !yielded AND current === lastText
+  (COORDINATOR REVIEW FIX c120ec3: the old !yielded-only guard could erase
+  an edit typed after the last tick - window up to ~12 s on busy decodes).
+  userEdited REMOVED (lastText guard equivalent in linear mode by invariant,
+  layout-agnostic in cursor mode; implementer D1 - accepted). planDraftWrite
+  reshaped (yield decision -> glue). GLOSSARY: linear/cursor session entries.
+  Suite 72/72 (2 out, 2 in), check + bundle green, dist committed. Impl
+  notes: %TEMP%\opencode\live-dictation-remake-notes\fix-20-impl.md.

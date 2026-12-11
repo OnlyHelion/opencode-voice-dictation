@@ -277,71 +277,61 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   reading + empirical protocol if inconclusive); no implementation without
   sign-off.
 
-## #20 insert() DOES follow clicks (source-verified); decided, implemented, merged
+## #20 - MERGED (05edf47): cursor-following placement (details archived)
 
-- Source-verified (anomalyco/opencode v2.2.5 + dev): composer onPointerUp ->
-  updateCursor -> store cursor; insert() = addText splices AT the stored
-  cursor. setText always resets cursor to end. No cursor read in the plugin
-  API. Notes + sources: %TEMP%\opencode\live-dictation-remake-notes\
-  fix-20-cursor-insert.md (fetched upstream files in fix20-probe).
-- RETEST-1 VERDICT OVERTURNED: "insert ignores bare-click positions" (archive
-  #17b entry) is NOT supported by source. Why words landed at the end: the
-  session's FIRST placement is setText(baseline+draft) -> cursor to end; a
-  click before that tick (~2 s after speech onset) is erased. Click AFTER
-  first placement would land mid-text -> post-write check yields.
-- FEASIBLE design (layout-agnostic): rendered becomes a TEMPORAL record;
-  per-tick change detection = text() !== lastText (clicks don't change text
-  -> no yield; typing/deleting -> yield, edits-win kept); extendDraft rides
-  unchanged (temporal); post-insert length accounting; linear flag tracks
-  whether inserts land at the end. Cancel: setText(baseline) when not
-  yielded - safe in both layouts. Spatial sessions CANNOT get in-place final
-  repair (no delete API).
-- DECISIONS (user, 2026-12-11): (1) FIRST PLACEMENT = INSERT (follows
-  cursor from word one; the "stale cursor" risk is a FEATURE - the user
-  wants dictation to start where the cursor is). (2) SPATIAL END = keep
-  words in place + honest toast (auto-repair off in cursor mode); NO
-  clipboard. (3) CONTRACT CONFIRMED: click = redirect, typing/deleting =
-  yield (#21 auto-append unchanged). CLARIFICATION: the PRIMARY scenario
-  is BETWEEN sessions - stop dictation, click mid-text, start a NEW
-  dictation session; words must land at the cursor held when dictation
-  started (host persists the click cursor per composer draft - covered).
-- Empirical protocol delivered (optional; the post-implementation
-  acceptance test is the real check); user has not reported running it.
-- IMPLEMENTED + MERGED (fix-20-cursor-insert 2ce8ed3 + review fix c120ec3,
-  merged 05edf47). State: lastText + linear flag; rendered = temporal record;
-  tick: text() !== lastText -> yield (clicks don't change text); FIRST
-  PLACEMENT = insert; post-insert insertOutcome accounting (race -> yield,
-  mid-text -> spatial, no yield). finish(): linear -> setText repair;
-  spatial -> keep + honest toast (no clipboard); yielded -> #21 auto-append.
-  discard(): restore baseline only when !yielded AND current === lastText
-  (COORDINATOR REVIEW FIX c120ec3: the old !yielded-only guard could erase
-  an edit typed after the last tick - window up to ~12 s on busy decodes).
-  userEdited REMOVED (lastText guard equivalent in linear mode by invariant,
-  layout-agnostic in cursor mode; implementer D1 - accepted). planDraftWrite
-  reshaped (yield decision -> glue). GLOSSARY: linear/cursor session entries.
-  Suite 72/72 (2 out, 2 in), check + bundle green, dist committed. Impl
-  notes: %TEMP%\opencode\live-dictation-remake-notes\fix-20-impl.md.
+Host insert() DOES follow click-placed cursors (source-verified; the
+retest-1 verdict was a confound of the first-placement setText). User
+decisions: first placement = INSERT; cursor-session end = keep words +
+honest notice (no clipboard); contract = click redirects, typing/
+deleting yields. PRIMARY scenario is between sessions (stop, click a
+gap, new dictation -> words at the cursor). Implementation: lastText +
+linear flag, temporal rendered record, insertOutcome accounting; review
+fix c120ec3 guards the cancel restore with lastText (never erases an
+un-ticked edit). Suite 72/72. Details: archive/live-dictation-remake-tickets.md.
+
+## #21 - MERGED (177412f): auto-append post-edit speech on yield
+
+Replaces #17b's clipboard delivery (user: post-edit words "don't get
+added"). spokenAfter pure seam + finish() yield branch appends at the
+end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
+
+## Retest 3 (2026-12-11, user) - A core WORKS; B fails (#22); A notice (#23); C/D pass
+
+- A (between-sessions gap fill): words land at the cursor - the core
+  feature works. But the "cursor mode - corrections off" notice fired on
+  the PRIMARY workflow: "this doesn't need to happen... Only maybe while
+  you move the cursor while live speaking. Not while a dictation starts."
+  -> #23: repair in place when the placed block is contiguous + uniquely
+  locatable (no notice); scattered placements keep words + notice.
+- A2 (mid-session click): report ambiguous ("You're now above"); asked.
+- B (#21 auto-append): FAILED - "Looks like it all just got doubled up
+  instead." Mechanism confirmed by simulation: spokenAfter's sig-LCP seam
+  stops at the first revised word in the final decode and appends the
+  whole tail - most of it already on screen. -> #22: LCS seam anchored on
+  the rendered draft's END.
+- C (normal end-dictation + repair): PASS. D (cancel restores): PASS.
 
 ## Next
 
-- #21 MERGED (177412f, via fix-17c-auto-append 07c8329): user chose AUTO-
-  APPEND over clipboard. New pure seam spokenAfter(rendered, final) - raw
-  fast path (incl. mid-word continuation) + word-level sig-LCP, tail = final's
-  raw words from the first differing word. finish() yield branch appends at
-  the end via setText (content-preserving), two-variant notice; clipboard
-  path removed. GLOSSARY: yield updated + auto-append entry. Suite 72/72,
-  check + bundle green, dist committed. Awaits retest: edit mid-dictation,
-  keep speaking, stop -> post-edit words at the end, edited text intact.
-- #20 MERGED (05edf47): acceptance test list delivered (restart Desktop):
-  (A) the user's exact between-sessions scenario - dictate, stop, click a
-  gap, new dictation -> words fill the gap; (B) #21 auto-append retest;
-  (C) normal end-dictation keeps full final-pass repair; (D) cancel
-  restores pre-dictation text (linear + cursor sessions).
-- #2 intermittent stalls: NEXT after acceptance (tick flow changed; the
-  > =2-revision re-freeze now lives in the new flow).
-- #17/#18/#21 stay OPEN (retest pending). #12 (copy + release v0.6.0) gated
-  on all of the above passing retest.
+- #22 MERGED (91c0576 via 7aaa57e): spokenAfter LCS seam (sig norms,
+  punctuation never anchors; 800-word transcript aligns in 3.4 ms).
+  Suite 73/73.
+- #23 MERGED (b6e51ee via 746214b): placeCorrection - contiguous,
+  uniquely-located block gets the corrected final in place; ambiguous /
+  scattered keep words + notice; no-change corrections skip the write
+  (no cursor reset). GLOSSARY: final pass + cursor session updated.
+  Suite 74/74.
+- Retest 4 list delivered (restart Desktop): A' between-sessions gap
+  fill -> words at cursor AND NO notice; A2 mid-session click (clarify
+  what "You're now above" meant); B' auto-append (dictate, delete a
+  word, keep speaking, stop -> post-edit words appended ONCE); C normal;
+  D cancel.
+- #2 intermittent stalls: after retest 4 passes (tick flow changed;
+  > =2-revision re-freeze lives in the new flow).
+- #17/#18/#21/#22/#23 stay OPEN until retest passes. #12 (copy +
+  release v0.6.0) gated on retest 4 + #2.
 - Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 = trace
   edges (needs-triage).
-- Integration branch live-dictation-remake @ 05edf47 + this ledger commit.
-  Worktrees K:\wt\8-21 idle; K:\wt\20 merged (reuse or clean at release).
+- Integration branch live-dictation-remake @ 746214b + this ledger
+  commit. Worktrees K:\wt\8-21 idle; K:\wt\20 + K:\wt\22 merged (reuse
+  or clean at release).
