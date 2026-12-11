@@ -294,11 +294,12 @@ unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
   f32 at the 5-min cap (live-session.ts blocks) - the 1 GB is engine-side.
   Investigate: bounded onnxruntime arena growth vs leak; the "grows while idle"
   part is suspicious (gating should prevent decodes during silence).
-- AMBIGUOUS - ask user: #7 toggle off "doesn't look like it's auto-dictated" -
-  did they record and expect a transcript (possible regression in the non-live
-  path), or expect NO live draft (correct)? Also #5: did Enter actually stop
-  the session? Enter grounding (gui.tsx:553-579): plain Enter while recording
-  or busy blocks the send and stops the recording (toggle()).
+- AMBIGUOUS - ASKED 2026-12-11, ANSWERED: #7 toggle off "worked as usual
+  with live dictation turned off" -> PASS (no regression). #5 Enter "yes, it
+  stopped" -> PASS. Lost "alright": "missing from final too" -> the word loss
+  is REAL (final transcript lacks it), not just live-draft churn: #13's
+  investigation must check pipeline audio loss (recorder->WAV->final pass /
+  trim) vs a genuine model miss (Parakeet dropping a short interjection).
 - #9 long recording: user skipped.
 
 ## Next
