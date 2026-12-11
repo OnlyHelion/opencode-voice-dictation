@@ -187,123 +187,58 @@ tickets (grilling gate).
   chain keeps merges clean. No prefactor identified (seams are clean
   additions; the trim revival rides T2).
 
-## Ticket #8 done (2026-12-11) - live draft tracer, awaiting hand-check
+Finished entries #8 (tracer), #9 (final pass), #10 (lifecycle) archived
+unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
 
-- Branch ticket-8-live-draft-tracer @ dcd2d6e (base f1e9c50 = integration
-  tip; its own merge of the integration branch was a no-op). Clean tree,
-  DCO signed, dist rebuilt + committed. Merged into the integration
-  branch as bcfac53 (--no-ff).
-- 12 new tests at the two confirmed pure seams (suite 44/44): live-session.ts
-  (window: downsample-on-arrival, growing buffer + watermark, RMS gate vs
-  SOUND_LEVEL, tick decisions, baseline+draft) and live-server.ts (main:
-  frame encode/parse + minimal resident ws-server lifecycle). Test pins the
-  frame: [u32 rate][u32 payload BYTE count = n*4][f32 samples] - the
-  archaeology/spike "float32 count" note was wrong, verified against the
-  official python example.
-- Ipc +3 (id unchanged): startLiveServer / stopLiveServer (never throw) +
-  transcribeUtterance (f32 LE samples -> String). Recorder tap only when
-  onSamples is passed; toggle off = zero behavior change.
-- Flags decided by throwaway probes (%TEMP%\opencode\ticket8-probe\):
-  nemo_transducer (warm-disk A/B: ready ~1370 vs ~2500 ms OMIT, transcripts
-  unchanged; help's values list incomplete), --num-threads=parakeetThreads()
-  (intra-op for one stream, k2-fsa #289), --max-utterance-length=660
-  (over-length REJECTS the connection).
-- Glue e2e vs the real server + bundle: draft converges (1.0s "Looks to be
-  fine." -> 2.0s "...for me."), 76-139 ms/utterance resident, silence -> "",
-  pause gate steady, RAM 705-735 MB (spec est. ~650 MB-1 GB), zero orphans
-  after stop. Probe caught a real bug: temp log-dir rmSync threw EPERM
-  post-kill on Windows; fixed best-effort + removal on process close.
-- Scope held: final pass UNCHANGED (insert-at-cursor); residency/idle/
-  orphan/degradation = #10, draft replacement = #9.
-- Setup-commit fmt miss (not #8): f1e9c50 committed GLOSSARY.md + this
-  ledger pre-oxfmt (fmt:fix ran after staging); fixed in a8a7da0 before the
-  merge. Lesson: stage AFTER fmt:fix - the hook checks the working tree,
-  not the index.
-- Remaining: user Desktop hand-check (toggle on/off, both triggers, pause
-  steadiness); the formal hand-check gates the release (#12).
+## Ticket #11 progress (2026-12-11) - cancel-restore merged; cap acceptance BLOCKED (engine ~400 s ceiling)
 
-## Ticket #9 done (2026-12-11) - final pass rides the resident engine
-
-- Branch ticket-9-final-pass @ dac1a5a (base a6d4b2d = integration tip; its
-  own merge of the integration branch was a no-op). Clean tree, DCO signed,
-  dist rebuilt + committed (6 files, +271/-40). Merged as b97c232 (--no-ff).
-- trimTrailingSilence revived in src/wav.ts (behavior verbatim from 577826c:
-  chunk scan, threshold + pad, undefined = no sound); rationale comment
-  adapted (decode latency, not whisper hallucination). +5 tests in
-  test/wav.test.ts: 3 revived pre-removal cases + pad-protects-word-ending +
-  cuts-only-trail (both mutation-checked to bite). Suite 49/49.
-- transcribeFinal (src/live-server.ts) is the new `transcribe` Ipc body: trim
-  -> min-sample guard -> ride the resident server (waits out an in-progress
-  start; drains an in-flight tick utterance, bounded) -> CLI fallback verbatim
-  whenever the server is unavailable. "" = nothing to transcribe -> the
-  window's "No speech detected" toast unchanged; silence-only -> "" in 1 ms
-  with no engine call.
-- Teardown evolved: endLive(keepServer) - finish() rides the server and stops
-  it in a finally once the final decode settles; discard() stops immediately.
-  Draft replacement: live session -> setText(baseline + final) on the session
-  composer (no seam); non-live -> insert-at-cursor exactly as today.
-- Probe evidence (%TEMP%\opencode\ticket9-probe\): post-stop wait median
-  1695 ms (cold CLI) -> 104 ms (trim + ride), same transcript, 0 orphans;
-  tail caught (last draft ended "...the sun sets.", final = full sentence,
-  251 ms); server killed before stop -> transcript still arrived via CLI;
-  stop-time race drained (healthy server not killed, both texts correct).
-- Scope held: residency/idle/orphan-proofing = #10; cancel-restore/Enter =
-  #11; existing final-pass guarantees unchanged (guards, quotes, timeouts).
-- Pre-check OK, awaiting user Desktop hand-check: draft replaced in place,
-  tail catching, faster post-stop wait, toggle-off behavior identical.
-
-## Ticket #10 done (2026-12-11) - engine lifecycle: residency, orphan-proofing, degradation
-
-- Branch ticket-10-engine-lifecycle @ 1d22488 (base 1864e4f = integration tip;
-  its own merge was a no-op). Clean tree, DCO signed, dist rebuilt + committed
-  with source (3 files, +428/-61). Merged as 643a3e6 (--no-ff). Suite 49/49
-  (lifecycle glue is probe-covered per spec #7 Testing Decisions).
-- Residency: transcribeFinal's finally arms a 120 s unref'd idle timer when
-  the slot is alive (live-server.ts IDLE_TIMEOUT_MS/armIdleTimer), generation-
-  captured so a stale timer cannot kill a taken slot; startLiveServer reuses a
-  live slot instantly (probe: 0 ms, same pid - base respawned in 1642 ms).
-  Cancel/discard keeps the immediate stop (recorded decision: an abandoned
-  session does not hold ~750 MB); finish() no longer stops the server.
-- Orphan-proofing: named-pipe liveness watchdog - main holds an unref'd
-  \\.\pipe server, a powershell.exe child (-EncodedCommand, base64 UTF-16LE)
-  blocks on Read; main's death (any cause) breaks the pipe -> watchdog kills
-  the engine -> exits. Every engine-death path disarms (killSlot, start
-  failure, stopped-mid-start, ws.onclose, proc close); late connect after
-  disarm gets an immediate disarm (no recycled-pid kill). Not a job object:
-  Node has no API + repo forbids native deps; not node-as-watchdog: a
-  name-kill of all OpenCode.exe would take it down (powershell survives).
-  PS 5.1 gotcha, probe-verified: the 5-arg NamedPipeClientStream ctor does
-  not exist there (4-arg works) - using it crashed every watchdog.
-- Guards + degradation: poison-once explicit (start failure, utterance
-  failure, dead slot -> poisoned; reset at the next startLiveServer). Ipc
-  start output -> { ok, reason? }; window warmServer toasts once + serverDown
-  stops ticking (no retry spam); runUtterance catch toasts once + freezes
-  the last good draft; shared `toasted` flag makes the start-vs-tick race
-  exactly-one. ws.onclose now also kills the process (no leak on a dropped
-  connection, e.g. over-length utterance).
-- Probe evidence (%TEMP%\opencode\ticket10-probe\): base RED (6 failures).
-  GREEN: idle kill at ~120 s + RAM released; respawn tick during warm-up
-  waited 1652 ms, full transcript (no words lost); hard-kill of main ->
-  engine gone +288 ms, 0 orphans/watchdogs (pipe-break proven in isolation,
-  ~13 ms; harness caveat: it reclaims killed processes' descendants anyway -
-  plain-child control); spawn failure: { ok:false, reason } in 2 ms, 5
-  utterance calls fail in 0 ms, 0 spawns, CLI final delivered; mid-session
-  taskkill: one readable failure, poison quoted x5, 0 respawns, CLI final
-  delivered, new session retries; stop-mid-start: discarded, nothing left,
-  later session works.
-- RAM: engine 748 MB working set resident (spec ~650 MB-1 GB), watchdog
-  +79 MB while resident; both released after idle/stop.
-- Scope held: #11 (semantics) + #12 (docs) untouched; #8/#9 guarantees ride
-  along (toggle-off byte-identical; guards/quotes/timeouts/trim/CLI fallback).
-- Pre-check OK, awaiting user Desktop hand-check: instant second session,
-  warm-up hidden after idle, no orphan after app close, RAM freed after ~2 min.
+- Branch ticket-11-session-semantics @ 07e6ae4 (base 4b8cfe0 = integration tip).
+  Cancel-restore merged as 7f268b8 (--no-ff). Integration-branch gates re-run
+  green: 49/49, check 0, bundle fresh (30.47 kB). #11 NOT fully done: the cap
+  acceptance is blocked (below); coordinator escalated the scope decision.
+- Cancel-restore (#11's only code change, gui.tsx discard()): capture the live
+  session before endLive, restore the composer to the baseline after endLive
+  sets done (an in-flight decode never writes after it; runUtterance checks
+  done), guarded text !== baseline, best-effort try/catch, cancel toasts
+  nothing. Non-live + toggle-off unchanged (session undefined). Probe1 RED on
+  base / GREEN with restore. #10 immediate-stop-on-cancel preserved.
+- Enter-to-stop: no code - exists + safe. Capture-phase handler blocks a plain
+  Enter during recording||busy and stops; finish() replaces the draft in place.
+  autoSend edge: fires only when the composer is empty (baseline+draft) and
+  sends the cleaned FINAL transcript, never the raw draft (probe2). Both
+  triggers share toggle/start/finish/discard.
+- Cadence observed (probe4, real-time 280 s): 65 sends / 74 busy-skips, max
+  concurrent decodes 1 (no pile-up), update interval 2.0 s early -> 12.1 s late
+  (max 14.1), event-loop drift <=25 ms: graceful + responsive INSIDE the
+  decodable range. Adaptive cadence = spec #7 watch item, not built.
+- CAP acceptance BLOCKED - engine hard ceiling ~400 s. The pinned engine
+  (sherpa-onnx v2.0.4 + Parakeet TDT 0.6b v3 int8, nemo_transducer) decodes
+  395 s OK (5964 chars) but 405/415/420/480/540/590 s FAIL (exit 0xC0000409,
+  onnxruntime self_attn/Add_2 broadcast error - a shape/sequence-length
+  ceiling, fast crash in the first forward pass, not timeout/OOM). COORDINATOR
+  INDEPENDENTLY RE-RAN the bracket: 395 OK / 405 FAIL, reproduced. The resident
+  ws-server dies at the 420 s tick. MAX_SECONDS=600 (wav.ts:2) exceeds the
+  ceiling by ~200 s, so a ~400-600 s recording crashes the final pass AND kills
+  the live server. This is a PRE-EXISTING engine limit (the pre-remake final
+  pass fails past ~400 s too), surfaced by #11's acceptance - NOT caused by the
+  live remake. It falsifies spec #7 user story 23 + "max-utterance-length must
+  cover the 10-minute cap" + the "10-minute recordings" watch item. Scaling
+  facts: RTF 0.028@60s -> 0.062@360s (superlinear); memory ~2.84 GB per 60 s
+  decode, ~5 GB@280s, ~11 GB@360s (no per-utterance leak: 12x60s flat, probe3e)
+  - the spec's ~650 MB-1 GB / RTF ~0.04 were SHORT-CLIP estimates. Beyond-cap
+    assertWav backstop unchanged (probe5). Options (scope decision, none built):
+    lower MAX_SECONDS below ~400 s / graceful guard past the ceiling + upstream
+    model-fix issue / accept + document the limitation.
+- Evidence: %TEMP%\opencode\ticket11-probe\ (probe1-5 + sweep/bracket outputs).
 
 ## Next
 
-- Frontier: #11 (dictation session semantics: Enter-to-stop, cancel-restore,
-  long recordings). Chain #11 -> #12; #12 gated on the user Desktop
-  hand-check (spec #7 watch list).
-- Integration branch live-dictation-remake @ 643a3e6 (merge #10). Worktrees:
-  K:\wt\8-10 done (cleanup after the chain); K:\wt\11 next.
+- #11 PARTIAL: cancel-restore merged; cap acceptance BLOCKED pending a scope
+  decision (engine ~400 s ceiling vs the 600 s cap). Chain PAUSED: #12 is
+  blocked by #11 and the cap answer changes what the docs/copy claim. Awaiting
+  the user's decision before continuing.
+- Integration branch live-dictation-remake @ 7f268b8 (merge #11 partial).
+  Worktrees: K:\wt\8-10 done; K:\wt\11 held (cap decision). Cleanup after the
+  chain.
 - Evidence + hand-check lists: implementer notes at
   %TEMP%\opencode\live-dictation-remake-notes\ticket-{8,9,10}-implementer-log.md.
