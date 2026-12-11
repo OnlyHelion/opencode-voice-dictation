@@ -264,3 +264,30 @@ issue19-host-composer.md, issue29-composer-scroll.md).
   pill drops; mic cold), then #31 steps 2-3 (A's words intact on
   return; no zombie after the switch). On pass: push a9bdeba +
   bfdf951 + ledger, close #31 + #32.
+- #33 DONE (code) + VERIFIED (~23:25, agent + coordinator): the user
+  asked whether the truncation hits OTHER toasts too. Agent (resumed)
+  derived the budget from asar CSS evidence: toast-v2 width 320px,
+  padding 12px, close-button slot always present (20px), grid gap 12px,
+  icon slot 16px worst case -> 236px of title text; Inter 13px w530
+  ~6.4px/char - calibration: the observed truncated switch title
+  measures 48 chars (~307px; this ledger's earlier "53" was a miscount),
+  consistent with overflow; conservative budget floor(236/7.0) = 33
+  chars. Audited all 13 sites (gui.tsx's notify wrapper is the only
+  toast path; settings-page.tsx has one call): 5 RISKY, fixed in the
+  #32 pattern - poisonServer ("Live dictation stopped" + verbatim
+  reason; variant + one-time toasted flag kept), check.error and the
+  toggle catch ("Dictation error" + message), onFallback ("Microphone
+  fallback" + message), the Hold notice ("Push-to-talk dictation" + the
+  old sentence); 8 KEPT (static titles measured to fit 236px, tightest
+  the 34-char decline toast ~200px; "Input device changed" already
+  carries its dynamic label in the description). Commit bf5b982
+  (gui.tsx + dist, strings-only; diff + notes read, suite 104/104
+  re-run, hook green, tree clean). Residuals recorded: viewports <384px
+  shrink the toast under 320px (even kept titles could ellipsize);
+  recordKeys() joins keybind parts with "" (renders "CtrlD") -
+  pre-existing quirk, offered to the user as a possible micro-follow-up;
+  the host icon-slot auto-render was unresolved - budget assumes the
+  icon present. Agent record: notes\issue33-toast-audit.md. READY TO
+  TEST: ONE restart covers #31 steps 2-3 + #32 wording + #33
+  restructures; on pass: push a9bdeba + bfdf951 + bf5b982 + ledgers,
+  close #31/#32/#33.
