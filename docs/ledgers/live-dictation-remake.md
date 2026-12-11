@@ -80,3 +80,19 @@ issue19-host-composer.md, issue29-composer-scroll.md).
   ready-for-agent -> ready-for-human; hand-check steps posted (normal
   flow, quick stop, cancel, switch, stored-draft survival). Agent
   record: notes\issue19-implementation.md.
+- #16 DONE (code) + VERIFIED: commit b2f1a8d on main (agent-delegated,
+  coordinator-verified 2026-12-11 - diff read line-by-line, 87/87 re-run,
+  hook green at commit, tree clean). INPUT_GAIN=8 exported; one WebAudio
+  gain node ahead of tap + analyser + MediaStreamDestination; MediaRecorder
+  moved to dest.stream (the raw mic stream never reaches it - the key
+  wiring fact); release() disconnects gain+source; SOUND_LEVEL untouched
+  (post-gain samples pass it: soft speech fires ticks - closes the
+  gate-freeze shape of #28 - and the heard pill reflects what the engine
+  hears). NEW test/recorder.test.ts: 3 wiring tests (full graph, no-tap
+  case, cancel teardown) - the topology IS the fix, locked down. README
+  quiet-words bullet rewritten (floor ~8x lower, still context-dependent).
+  Residuals documented in code: 0.007 context-dependent floor, hard-clip
+  caveat (soft limiter = fallback if real voices distort), hand-check
+  fingerprint: dest silence would show as "words live but No speech
+  detected on stop". NOT pushed. Issue relabelled ready-for-human;
+  hand-check steps posted. Agent record: notes\issue16-implementation.md.
