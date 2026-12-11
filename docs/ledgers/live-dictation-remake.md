@@ -190,3 +190,23 @@ issue19-host-composer.md, issue29-composer-scroll.md).
   (ae18df3..5331cb3), tree clean. Push STILL gated on: #16 whisper/
   "Swordfish" final-transcript confirmation, #19 stored-draft run, #6
   switch-decision yes/no + the pre-switch-words clarification.
+- User answers + batch wrap (~23:15, coordinator): #16 CONFIRMED and
+  CLOSED - the user's "16 yes?" read as the whisper check passing
+  (whisper sentences + "Swordfish" in the final transcript); closing
+  comment posted (fix b2f1a8d, hand-check, residuals), ready-for-human
+  removed. REOPEN if the user clarifies they meant otherwise. #19: the
+  user asked what the stored-draft check was - re-explained from the
+  posted hand-check (step 4: open a session with unsent text, dictate
+  over/around it, stop - the original text survives and the words land
+  after it; the missing space between them is issue #30). It is the
+  only #19 item the open-items record still lists as pending (quick
+  stop PASSED; the switch check is what surfaced the wart; normal flow
+  - cancel were never re-raised). Switch decision: "yes on both" - a
+    session switch ENDS the whole recording, and pre-switch words survive
+    in session A (no data-loss bug there). Filed as issue #31
+    (ready-for-agent; house spec shape: cancel recording + stop pill +
+    one toast, reuse the existing teardown, no regressions of e465a0b /
+    d06235e / a60568a, do not push) and delegated to an agent (brief +
+    record: notes\issue31-switch-ends-recording.md). Push STILL gated on
+    the #19 stored-draft run. Main 13 ahead (ae18df3..3b39706), tree
+    clean before the agent starts.
