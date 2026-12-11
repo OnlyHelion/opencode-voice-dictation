@@ -144,3 +144,14 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   value), #5 (move SOUND_LEVEL to wav.ts - 5-file churn for a mild smell with
   no runtime issue). Notes: %TEMP%\opencode\live-dictation-remake-notes\
   code-review-{standards,spec}.md + code-review-fixes-log.md.
+
+## Hand-check results round 1 (2026-12-11, user Desktop test @ 884ce0c)
+
+- PASS: #2 hold-to-dictate live draft; #3 pause leaves the draft steady; #5
+  Enter stops the session; #7 toggle-off "worked as usual" (no regression);
+  #8 residency cycle ("waited two minutes and it went offline and now it's
+  back"). #9 long recording: user skipped.
+- Concerns A/B/C (draft churn + word loss; cancel undiscoverable; engine
+  memory ~1 GB+) filed as issues #13/#14/#15; the code-grounded details and
+  the clarifying Q&A are preserved in the fix-round entries below and the
+  issue bodies/comments.

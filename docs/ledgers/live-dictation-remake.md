@@ -248,38 +248,36 @@ SOUND_LEVEL move.
 
 ## Hand-check results (2026-12-11, user Desktop test @ 884ce0c) - loop step 1
 
-- PASS: #2 hold-to-dictate live draft; #3 pause leaves the draft steady; #8
-  residency cycle ("waited two minutes and it went offline and now it's back").
-- Concern A - draft churn + word loss: "completely represses [replaces]
-  everything ... every second, instead of adding chunks"; the constant
-  rewriting hides the final pass (#4) and "removed my alright" (#5 note - a
-  spoken word vanished between updates). Code grounding: liveTick (gui.tsx:
-  251-263) re-decodes the WHOLE buffer each tick; runUtterance (:269-295)
-  replaces the entire draft with the latest decode (session.draft = text;
-  setText(baseline+draft)). Churn is inherent to whole-buffer re-decode; early
-  decodes are unstable so words appear/disappear between updates. Whether the
-  final pass also drops the word is unknown (it decodes the full WAV).
-- Concern B - cancel undiscoverable: "Don't actually know how to cancel.
-  Doesn't look like I really can." Code grounding: command "cancel" (gui.tsx:
-  636-643, title "Dictation: cancel recording", `if (recording) discard()`)
-  has NO bind field and no visible affordance - palette-only. discard()
-  (:305-329) restores the baseline exactly and toasts nothing.
-- Concern C - engine memory growth: ~944 MB -> 1.15 GB observed; "grows even
-  when not talking ... grows the longer you talk". Window-side buffer is ~19 MB
-  f32 at the 5-min cap (live-session.ts blocks) - the 1 GB is engine-side.
-  Investigate: bounded onnxruntime arena growth vs leak; the "grows while idle"
-  part is suspicious (gating should prevent decodes during silence).
-- AMBIGUOUS - ASKED 2026-12-11, ANSWERED: #7 toggle off "worked as usual
-  with live dictation turned off" -> PASS (no regression). #5 Enter "yes, it
-  stopped" -> PASS. Lost "alright": "missing from final too" -> the word loss
-  is REAL (final transcript lacks it), not just live-draft churn: #13's
-  investigation must check pipeline audio loss (recorder->WAV->final pass /
-  trim) vs a genuine model miss (Parakeet dropping a short interjection).
-- #9 long recording: user skipped.
-- TICKETS FILED 2026-12-11: #13 (churn + real word loss), #14 (cancel
-  discoverability), #15 (engine memory ~1 GB+). Labels ready-for-agent;
-  bodies at %TEMP%\opencode\live-dictation-remake-notes\issue-*.md; #13 also
-  carries the final-transcript clarification as a comment.
+- PASS: #2 PTT live draft; #3 pause steadiness; #5 Enter stops; #7 toggle-off
+  normal; #8 residency cycle. #9 skipped. Concerns filed as #13 (churn + real
+  word loss - "alright" missing from the final transcript too), #14 (cancel
+  undiscoverable), #15 (engine memory ~1 GB+). Full grounding archived with
+  the code-review entry.
+
+## Fix #13 investigation (2026-12-11) - analysis only, no code changes
+
+- Subagent K:\wt\13: no source changes, tree clean @ cb13ee0, gates green.
+  Notes: fix-13-investigation.md; probes fix13-probe\ (real TTS speech + CLI
+  decodes).
+- WORD LOSS root cause: not a pipeline bug, not a general model miss.
+  Normal-volume trailing "Alright." kept 4/4 decodes. Parakeet misses
+  trailing words below ~peak 0.010 (-40 dBFS) even in COMPLETE audio
+  (sensitivity floor). trimTrailingSilence additionally cuts a trailing word
+  whose every sample peaks <= SOUND_LEVEL (0.01), keeping lastLoud + 300 ms;
+  bites only in a razor-thin ~0.011 band (pad 300->600 ms recovers that
+  level). The user's soft "alright" fell below the floors: live gate never
+  fired + final inaudible/trimmed. Real fix = quiet-input gain/normalisation
+  - spec Out of Scope "pending hand-check evidence" (lines 194-195); THIS is
+    that evidence -> USER DECISION.
+- CHURN quantified: 35 s passage, 4 s-step decodes: word change per tick 52%
+  early -> 14% late; word count monotonic 11->81; head stable; changes =
+  appended words + single-word tail self-corrections + punctuation.
+  collectSamples verified whole-buffer from sample 0 (no bug). Designed
+  wholesale re-decode; spec Further Notes 209-210: "the model settling -
+  expected, not a bug." Option (ii) keep-if-shrinks is a NO-OP (transcript
+  never shrinks) or harmful (freezes on revision); only real reducers are
+  (iii) stitching (spec-rejected) or (iv) cadence (product trade-off)
+  -> USER DECISION.
 
 ## Fix #14 merged (2026-12-11) - discoverable cancel
 
@@ -304,20 +302,18 @@ SOUND_LEVEL move.
 
 ## Next
 
-- Hand-check loop step 2/3: #13 IN FLIGHT -> K:\wt\13 fix-13-draft-churn
-  (ses_d9b12fa4fffePuJvIV2Yi6UEQK; word-loss pipeline-vs-model + churn
-  quantification; stitching deviations need sign-off). #14 DONE, merged
-  150df90. #15 IN FLIGHT -> K:\wt\15 fix-15-engine-memory
-  (ses_d9b1066eeffedmKcjbt8vLcFkx; RSS bounded-vs-leak measurement, gate
-  check, our-side accumulation read). Notes: fix-13-investigation.md,
-  fix-14-cancel-log.md, fix-15-memory-log.md; probes fix13-probe\,
-  fix15-probe\.
-- Per merge: verify the diff, --no-ff, ledger entry (archive when >20 KB),
-  rebuild dist. After all three: short numbered retest list; only the user's
-  result passes. Then #12 (docs/copy 5-min cap + engine ceiling; release
-  v0.6.0), resolve tickets (cap decision on #7/#11), clean up worktrees
-  K:\wt\8-15.
-- Integration branch live-dictation-remake @ 150df90. Worktrees K:\wt\8-11 +
-  K:\wt\cr done (cleanup after release); K:\wt\13 + K:\wt\15 in flight.
+- #13 INVESTIGATED (analysis only, no code): both outcomes are USER DECISIONS
+  (asked 2026-12-11): (1) word loss -> gain/normalisation now vs defer to
+  v0.7 + document the floor vs pad bump; (2) churn -> accept + document
+  (spec stance) vs first-render cadence tweak. #15 IN FLIGHT -> K:\wt\15
+  fix-15-engine-memory (ses_d9b1066eeffedmKcjbt8vLcFkx; RSS bounded-vs-leak).
+  #14 DONE (merged 150df90).
+- After decisions + #15 land: act (new ticket / doc note / small fix), merge,
+  rebuild, then a short numbered retest list; only the user's result passes.
+  Then #12 (docs/copy 5-min cap + engine ceiling; release v0.6.0), resolve
+  tickets (cap decision on #7/#11), clean up worktrees K:\wt\8-15.
+- Integration branch live-dictation-remake @ 808180f. Worktrees: K:\wt\8-11 +
+  K:\wt\cr done (cleanup after release); K:\wt\13 clean @ cb13ee0 (no changes,
+  awaiting decision); K:\wt\15 in flight.
 - Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
   ticket{8,9,10,11}-probe\; review notes code-review-*.md.
