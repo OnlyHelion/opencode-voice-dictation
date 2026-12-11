@@ -10,7 +10,7 @@ closed the same night: #16 (quiet-input gain), #19 (composer load-window/
 switch edges), #29 (composer auto-scroll), #31 (a switch ends the
 recording), #32/#33 (toast truncation + audit) - all fixes pushed to
 origin, plus #34 (hold-notice keybind separator). Active: #28 (gated
-on evidence), #30 (needs-triage). Design-phase rounds, facts, spec
+on evidence), #30 (in flight). Design-phase rounds, facts, spec
 publication, to-tickets, all fix/retest records and the release entry:
 ARCHIVED unchanged -> archive/live-dictation-remake-history.md (ticket
 execution records: archive/live-dictation-remake-tickets.md; diagnosis +
@@ -25,8 +25,16 @@ v0.6.1 close-out session: archive/live-dictation-remake-2026-12-11.md).
   Tonight's runs showed only transient churn (consecutive 1) + gate
   transitions. If it freezes: read the newest
   %APPDATA%\ai.opencode.desktop\logs\<UTC>\renderer.log.
-- #30 (no-space join, needs-triage): baseline + words join raw ("my
-  unsent prompthello there"). Untouched.
+- #30 (no-space join): user decision "fix it" (2026-12-11) - TRIAGED
+  (needs-triage -> ready-for-agent; decisions comment posted: exactly
+  one space at the baseline seam unless whitespace already at the
+  boundary; punctuation does NOT suppress it; empty baseline gets no
+  leading space; one pure seam all join sites call, red-green; growth
+  rules untouched; cursor placement unchanged - adjacent-cursor case
+  fix-or-defer with documentation) and agent dispatched (resumed;
+  notes file issue30-no-space-join.md). Symptom: assembleDraft =
+  baseline + draft raw (live-session.ts:142-143); the first suffix
+  insert + keep-filling + the final delivery seam join raw too.
 - recordKeys() micro-fix: DONE + VERIFIED + CLOSED: commit 4449042
   (agent-delegated, coordinator-verified - diff + notes read, 104/104
   re-run, hook green, tree clean). join("") -> join(" + "): the hold
