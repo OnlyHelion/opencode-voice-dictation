@@ -277,7 +277,7 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   reading + empirical protocol if inconclusive); no implementation without
   sign-off.
 
-## #20 DESIGN DONE - insert() DOES follow clicks; 3 user decisions pending
+## #20 insert() DOES follow clicks (source-verified); decided, implemented, merged
 
 - Source-verified (anomalyco/opencode v2.2.5 + dev): composer onPointerUp ->
   updateCursor -> store cursor; insert() = addText splices AT the stored
@@ -307,9 +307,20 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   started (host persists the click cursor per composer draft - covered).
 - Empirical protocol delivered (optional; the post-implementation
   acceptance test is the real check); user has not reported running it.
-- IMPLEMENTATION DISPATCHED -> K:\wt\20 (fix-20-cursor-insert; sync the
-  branch to the integration tip first; the design notes are the spec;
-  pure seams TDD; gates + dist per repo rules).
+- IMPLEMENTED + MERGED (fix-20-cursor-insert 2ce8ed3 + review fix c120ec3,
+  merged 05edf47). State: lastText + linear flag; rendered = temporal record;
+  tick: text() !== lastText -> yield (clicks don't change text); FIRST
+  PLACEMENT = insert; post-insert insertOutcome accounting (race -> yield,
+  mid-text -> spatial, no yield). finish(): linear -> setText repair;
+  spatial -> keep + honest toast (no clipboard); yielded -> #21 auto-append.
+  discard(): restore baseline only when !yielded AND current === lastText
+  (COORDINATOR REVIEW FIX c120ec3: the old !yielded-only guard could erase
+  an edit typed after the last tick - window up to ~12 s on busy decodes).
+  userEdited REMOVED (lastText guard equivalent in linear mode by invariant,
+  layout-agnostic in cursor mode; implementer D1 - accepted). planDraftWrite
+  reshaped (yield decision -> glue). GLOSSARY: linear/cursor session entries.
+  Suite 72/72 (2 out, 2 in), check + bundle green, dist committed. Impl
+  notes: %TEMP%\opencode\live-dictation-remake-notes\fix-20-impl.md.
 
 ## Next
 
@@ -321,14 +332,16 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
   path removed. GLOSSARY: yield updated + auto-append entry. Suite 72/72,
   check + bundle green, dist committed. Awaits retest: edit mid-dictation,
   keep speaking, stop -> post-edit words at the end, edited text intact.
-- #20: answers delivered + 3 decisions asked; on sign-off, implementation
-  brief -> K:\wt\20 (design notes are the spec). Protocol result decides
-  whether the host build matches source.
-- #2 intermittent stalls: HOLD until #20's model lands (tick flow changes).
+- #20 MERGED (05edf47): acceptance test list delivered (restart Desktop):
+  (A) the user's exact between-sessions scenario - dictate, stop, click a
+  gap, new dictation -> words fill the gap; (B) #21 auto-append retest;
+  (C) normal end-dictation keeps full final-pass repair; (D) cancel
+  restores pre-dictation text (linear + cursor sessions).
+- #2 intermittent stalls: NEXT after acceptance (tick flow changed; the
+  > =2-revision re-freeze now lives in the new flow).
 - #17/#18/#21 stay OPEN (retest pending). #12 (copy + release v0.6.0) gated
   on all of the above passing retest.
 - Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 = trace
   edges (needs-triage).
-- Integration branch live-dictation-remake @ 2a44a6c + this ledger commit.
-  Worktrees K:\wt\8-19 and K:\wt\21 idle; K:\wt\20 design-done, awaiting
-  sign-off.
+- Integration branch live-dictation-remake @ 05edf47 + this ledger commit.
+  Worktrees K:\wt\8-21 idle; K:\wt\20 merged (reuse or clean at release).
