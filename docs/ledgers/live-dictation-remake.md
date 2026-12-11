@@ -210,3 +210,24 @@ issue19-host-composer.md, issue29-composer-scroll.md).
     record: notes\issue31-switch-ends-recording.md). Push STILL gated on
     the #19 stored-draft run. Main 13 ahead (ae18df3..3b39706), tree
     clean before the agent starts.
+- #19 CLOSED + #31 VERIFIED + BATCH PUSHED (~23:30, coordinator): the
+  user's "19 is fine" clears the stored-draft item - every #19
+  hand-check result is now recorded pass (normal flow / quick stop /
+  cancel per the open-items record; stored-draft confirmed now; switch
+  delivery-correct, its UX wart lives on in #31). Closing comment
+  posted (five results + the #30 pointer), #19 CLOSED, ready-for-human
+  removed. #31 VERIFIED: agent notes read (zombie anatomy - the
+  runUtterance guard only runs on a decode RESULT, so a gate-closed
+  switch left the recording running forever; the meter is the primary
+  detector), diff read line-by-line (seam carries the old !==
+  semantics verbatim; endForSwitch = the stopForClear twin; stopped is
+  set FIRST so discard skips the baseline restore; in-flight decodes
+  caught by done/stopped - no double toast), suite 104/104 re-run
+  here, tree clean, hook green at a9bdeba. #31 commented (hand-check
+  steps posted: restart, switch mid-dictation - pill drops + mic cold
+  - one toast, A's words intact on return, no zombie) + relabelled
+    ready-for-agent -> ready-for-human. PUSH: git push origin
+    5125eb6:main - the hand-checked batch (14 commits, ae18df3..5125eb6)
+    is on origin; a9bdeba (#31) HELD locally until its hand-check
+    passes. Queue after: #31 hand-check (user restarts Desktop), #28
+    still gated on a real occurrence, #30 (no-space join) untouched.
