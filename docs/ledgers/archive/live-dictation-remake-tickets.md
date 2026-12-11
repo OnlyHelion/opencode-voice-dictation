@@ -113,3 +113,34 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   along (toggle-off byte-identical; guards/quotes/timeouts/trim/CLI fallback).
 - Pre-check OK, awaiting user Desktop hand-check: instant second session,
   warm-up hidden after idle, no orphan after app close, RAM freed after ~2 min.
+
+## Code-review pass done (2026-12-11) - feature #8-#11 reviewed; fixes merged
+
+- Ran the code-review skill on the integration branch (base main 18d73dc, HEAD
+  a106904): Standards + Spec axes as two fresh subagents at once (step 7).
+- STANDARDS: zero documented-standard violations (Ipc id, no-build-scripts,
+  dist-with-source, Windows-only, engine lookup, setup/main split, GLOSSARY
+  language all clean). Five baseline smells (judgement calls): (1) duplicated
+  poison-once shape in gui.tsx; (2) Divergent Change - live-server.ts 841 lines
+  changes for ~4 reasons; (3) duplicated "wait out in-progress start"; (4)
+  utterance-shape data clump; (5) SOUND_LEVEL cross-boundary (main-half
+  live-server.ts imports the window-half recorder.ts).
+- SPEC: zero scope creep, zero wrong implementations (US1-14, 17-24 verified
+  present; watermark / trim-gate / US16 / US21 candidates examined and cleared).
+  Two findings: settings-row + README copy still say "placeholder" (US25/26) -
+  that is ticket #12's planned work, gated on the hand-check, NOT a defect; and
+  a stale comment (live-session.ts:116 "~19 MB at the 10-minute cap") the
+  cap-fix missed.
+- FIXED (code-review-fixes 059284b, merged d1497bf; gates 49/49 + check +
+  bundle): the stale comment (buffer is Float32Array f32 -> ~19 MB at the 5-min
+  cap, ~53-58 MB at mic rate); the poison-once duplication (extracted the
+  poisonServer helper in gui.tsx); the in-progress-start duplication (extracted
+  awaitInflightStart in live-server.ts). All behaviour-preserving - verified by
+  diff re-read; the glue is not unit-covered, so the 49-test suite + careful
+  reading + the user hand-check are the safety net.
+- DEFERRED tech debt (judgement calls, not blocking the release): smell #2
+  (split live-server.ts - high regression risk on probe-covered glue so close
+  to release), #4 (utterance-shape clump - Schema-derivation awkward, marginal
+  value), #5 (move SOUND_LEVEL to wav.ts - 5-file churn for a mild smell with
+  no runtime issue). Notes: %TEMP%\opencode\live-dictation-remake-notes\
+  code-review-{standards,spec}.md + code-review-fixes-log.md.
