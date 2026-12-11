@@ -168,3 +168,25 @@ issue19-host-composer.md, issue29-composer-scroll.md).
     diagnostic run (the 22:55 errors did not recur - watch after the fix,
     when reveals write). SHORT REPRO PENDING: restart + filler lines +
     ~30 s speech.
+- #29 HAND-CHECK PASSED + issue closed (~23:06, coordinator): the user's
+  second filler repro ran on a60568a (Desktop cold start 23:04:14 local;
+  renderer.log run 20261211T220414). Verdict in their words: "it moved a
+  little thing ... Yes it does. It does move." Log proof: 25 follow
+  lines, all pin=pinned (no accidental unpins), 14 overflowed; reveal
+  top tracks scrollHeight - clientHeight step for step - 23:05:22
+  delta=4 top 0->4 @184/180, 23:05:33 delta=20 top 4->24 @204/180,
+  23:05:41 delta=20 top 24->44 @224/180 - the bottom-stick reveal does
+  real scrolling, not a no-op. CAVEAT (honest record): EVERY line this
+  run is anchor=bottom (editor unfocused during dictation); the failing
+  run 20261211T220110 was all anchor=none (focused, caret unusable). So
+  the fixed routing (none -> bottomRevealDelta, a60568a) was not
+  exercised in the field this time - it is covered by the rewritten 1:1
+  unit test and delegates to the same bottom math that just proved
+  itself live. Optional focused retest offered (type filler in the box,
+  then dictate WITHOUT clicking away - the shape that failed). Issue
+  #29: closing comment posted (root cause, fix, verification incl. the
+  caveat, stopgap + upstream anomalyco/opencode#70233 note), issue
+  closed, ready-for-human label removed. Repo: main 12 ahead of origin
+  (ae18df3..5331cb3), tree clean. Push STILL gated on: #16 whisper/
+  "Swordfish" final-transcript confirmation, #19 stored-draft run, #6
+  switch-decision yes/no + the pre-switch-words clarification.
