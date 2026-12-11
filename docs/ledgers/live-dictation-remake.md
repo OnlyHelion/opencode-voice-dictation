@@ -9,8 +9,8 @@ Status: v0.6.0 RELEASED (merge ee79a4e, tag pushed). The v0.6.1 batch
 closed the same night: #16 (quiet-input gain), #19 (composer load-window/
 switch edges), #29 (composer auto-scroll), #31 (a switch ends the
 recording), #32/#33 (toast truncation + audit) - all fixes pushed to
-origin. Active: #28 (gated on evidence), #30 (needs-triage), the
-recordKeys() micro-fix decision. Design-phase rounds, facts, spec
+origin, plus #34 (hold-notice keybind separator). Active: #28 (gated
+on evidence), #30 (needs-triage). Design-phase rounds, facts, spec
 publication, to-tickets, all fix/retest records and the release entry:
 ARCHIVED unchanged -> archive/live-dictation-remake-history.md (ticket
 execution records: archive/live-dictation-remake-tickets.md; diagnosis +
@@ -27,15 +27,18 @@ v0.6.1 close-out session: archive/live-dictation-remake-2026-12-11.md).
   %APPDATA%\ai.opencode.desktop\logs\<UTC>\renderer.log.
 - #30 (no-space join, needs-triage): baseline + words join raw ("my
   unsent prompthello there"). Untouched.
-- recordKeys() micro-fix: user decision "Fix it." (2026-12-11) - filed
-  as #34 (ready-for-agent), agent dispatched (resumed; notes file
-  issue34-recordkeys-separator.md). join("") renders "Hold CtrlD while
-  you talk" in the PTT hold notice; fix = host-consistent separator
-  (SDK formatter preferred if one exists, else " + " matching the host
-  display). Context: the pill's keys hint was dropped deliberately
-  Dec 7 (fb35219, "settled lane design", upstream anomalyco/opencode#68797);
-  the keybind still shows in the Dictation settings page + the command
-  palette.
+- recordKeys() micro-fix: DONE + VERIFIED + CLOSED: commit 4449042
+  (agent-delegated, coordinator-verified - diff + notes read, 104/104
+  re-run, hook green, tree clean). join("") -> join(" + "): the hold
+  notice reads "Hold Ctrl + D while you talk". No SDK formatter exists
+  (Keybinds = parts arrays + matches(); the host convention is keycap
+  chips, no text separator) and a timeboxed asar probe found no host
+  text join, so the spec default " + " (Windows convention) stands.
+  #34 CLOSED (comment posted, ready-for-agent removed). Hand-check
+  optional: the notice fires only on a fast PTT tap (release during
+  the async start), never from the palette path. Context: the pill's
+  keys hint was dropped deliberately Dec 7 (fb35219); the keybind
+  still shows in the settings page + command palette (host chips).
 - #29 optional focused retest: offered, user skipped (issue closed; the
   focused path is unit-tested + shares the field-proven bottom math).
 
