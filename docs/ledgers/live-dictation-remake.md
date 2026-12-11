@@ -190,12 +190,11 @@ tickets (grilling gate).
 Finished entries #8 (tracer), #9 (final pass), #10 (lifecycle) archived
 unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
 
-## Ticket #11 progress (2026-12-11) - cancel-restore merged; cap acceptance BLOCKED (engine ~400 s ceiling)
+## Ticket #11 done (2026-12-11) - cancel-restore + 5-min cap (engine ~400 s ceiling resolved by user decision)
 
-- Branch ticket-11-session-semantics @ 07e6ae4 (base 4b8cfe0 = integration tip).
-  Cancel-restore merged as 7f268b8 (--no-ff). Integration-branch gates re-run
-  green: 49/49, check 0, bundle fresh (30.47 kB). #11 NOT fully done: the cap
-  acceptance is blocked (below); coordinator escalated the scope decision.
+- Branch ticket-11-session-semantics. Cancel-restore merged as 7f268b8; the cap
+  fix (27e3d68) merged as 3438b2e. Integration gates green: 49/49, check 0,
+  bundle fresh (30.47 kB). #11 COMPLETE.
 - Cancel-restore (#11's only code change, gui.tsx discard()): capture the live
   session before endLive, restore the composer to the baseline after endLive
   sets done (an in-flight decode never writes after it; runUtterance checks
@@ -229,16 +228,30 @@ unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
     assertWav backstop unchanged (probe5). Options (scope decision, none built):
     lower MAX_SECONDS below ~400 s / graceful guard past the ceiling + upstream
     model-fix issue / accept + document the limitation.
+- CAP RESOLVED (user decision, 2026-12-11): LOWER the cap to ~5 min. MAX_SECONDS
+  600 -> 300 (wav.ts:2) cascades to MAX_BYTES, the meter auto-stop, the "max 5
+  min" message, and MAX_UTTERANCE_SECONDS (360, under the ceiling). Corrected the
+  four now-false comments that assumed 600 s / RTF ~0.04 (live-server.ts
+  UTTERANCE + MAX_UTTERANCE, parakeet.ts TIMEOUT + EXTRACTION). Tests derive from
+  MAX_SECONDS (wav.test.ts uses MAX_SECONDS+60) so they adapt unchanged; 49/49
+  green. Cap fix 27e3d68, merged 3438b2e. VERIFIED: a 300 s decode = OK in
+  17.6 s (4523 chars), inside the bracketed safe range. Coordinator implemented
+  directly (one constant + comments), not a subagent. Spec #7 + ticket #11 still
+  carry the falsified 10-min claims - to be corrected when tickets resolve.
 - Evidence: %TEMP%\opencode\ticket11-probe\ (probe1-5 + sweep/bracket outputs).
 
 ## Next
 
-- #11 PARTIAL: cancel-restore merged; cap acceptance BLOCKED pending a scope
-  decision (engine ~400 s ceiling vs the 600 s cap). Chain PAUSED: #12 is
-  blocked by #11 and the cap answer changes what the docs/copy claim. Awaiting
-  the user's decision before continuing.
-- Integration branch live-dictation-remake @ 7f268b8 (merge #11 partial).
-  Worktrees: K:\wt\8-10 done; K:\wt\11 held (cap decision). Cleanup after the
-  chain.
-- Evidence + hand-check lists: implementer notes at
-  %TEMP%\opencode\live-dictation-remake-notes\ticket-{8,9,10}-implementer-log.md.
+- #11 COMPLETE (cancel-restore + 5-min cap). #8-#11 (the feature) are merged.
+  #12 (docs and copy go live; release hygiene v0.6.0) is the frontier but GATED
+  on the user Desktop hand-check of the whole feature (spec #7 watch list,
+  adjusted: recordings cap at 5 min, not 10). Paused for the hand-check.
+- After the hand-check: fix any findings (new tickets per the loop), then #12
+  (docs/copy must describe the 5-min cap + the engine ceiling; then release
+  hygiene), then the code-review pass, then resolve the tickets (record the cap
+  decision on spec #7 + #11 there).
+- Integration branch live-dictation-remake @ 3438b2e. Worktrees K:\wt\8-11 done
+  (cleanup after the chain / release).
+- Evidence: implementer notes at
+  %TEMP%\opencode\live-dictation-remake-notes\ticket-{8,9,10}-implementer-log.md;
+  #11 probes in %TEMP%\opencode\ticket11-probe\.
