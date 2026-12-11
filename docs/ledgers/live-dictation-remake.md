@@ -60,3 +60,23 @@ issue19-host-composer.md, issue29-composer-scroll.md).
   "my unsent prompthello there") filed as a new issue (needs-triage);
   stale debugging.md settings-bullets fixed (stylesheet injection gone
   since fea223f; src has zero element-level DOM access today).
+- Implementation queue (user directive 2026-12-11: DELEGATE to subagents,
+  one ticket at a time, sequential commits on main): #19 first (F1/F2/F3 +
+  empty-record delivery rule; the red test edit - the lateDraftArrival
+  import in test/live-session.test.ts - is staged uncommitted in the tree),
+  then #16 (x8 gain), then #29 (DOM follow). Agents append records to
+  %TEMP%\opencode\opencode-dictation-notes\; the coordinator verifies each
+  result, updates the ledger + issues, and stages the user hand-check.
+- #19 DONE (code) + VERIFIED: commit e465a0b on main (agent-delegated,
+  coordinator-verified 2026-12-11 - diff read, 84/84 re-run, check green,
+  verdict file read). lateDraftArrival pure seam (F1) + adoption at the
+  tick AND delivery; unified empty-record delivery rule (F2 + S5/S5'
+  decided rule: rendered==="" -> insert, queue-safe and non-destructive;
+  also covers the typed-nothing-placed drop, harness S7); discard identity
+  guard (F3). Harness 18/18 ALL AS DESIGNED - bug variants still
+  reproduce, fix variants deliver, S5'-fix asserts the duplication wart
+  as decided. Suite 84/84 (2 new tests); dist committed; NOT pushed
+  (main 4 ahead after the ledger commit). Issue relabelled
+  ready-for-agent -> ready-for-human; hand-check steps posted (normal
+  flow, quick stop, cancel, switch, stored-draft survival). Agent
+  record: notes\issue19-implementation.md.
