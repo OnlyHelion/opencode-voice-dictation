@@ -337,16 +337,27 @@ archive/live-dictation-remake-tickets.md.
   retype does NOT revive the session. fix-27-immediate-clear-stop
   28f5664. Gates 81/81 both merges, dist committed.
 
-## Next
+## Release prep (2026-12-11, user copy pass) - DONE, awaiting go
 
-- User retests clear-stop once more (restart Desktop): clear -> notice
-  - pill/meter stop within ~100-200 ms -> nothing recorded/written ->
-    later start begins fresh. PASS -> release.
-- Release = #12 (copy: cursor sessions, keep-filling, clear=stop,
-  5-min cap, sensitivity floor, memory; bump 0.6.0 + annotated tag +
-  push), then close #7-#23 chain (#7 spec revision: yield stories ->
-  keep filling; #16 post-release; #19 needs-triage). Reword the #23
-  notice ("cursor mode") for edited sessions. Clean worktrees
-  K:\wt\8-27 at release.
-- Integration branch live-dictation-remake @ 5fad34d + this ledger
-  commit. Closed so far: #13/#14/#15/#24/#25/#26/#27.
+- Clear-stop retest: PASS ("it works"; the 2-3 s tick latency -> #27
+  meter detection, merged 5fad34d).
+- User toast reword (their own commit 1928dc8): "because you cleared/
+  switched", "Dictation needs an open session". A stale worktree revert
+  was discarded (restored to HEAD); the mystery author = the user.
+- #12 copy committed 843c103: README (Live dictation section rewritten,
+  5-min cap + engine-ceiling reason, memory, sensitivity floor),
+  settings-page row, settings.ts comment.
+- "Dictation finished" notice REMOVED by user decision (422376c):
+  unrepairable blocks stay placed, silently; README/GLOSSARY/
+  placeCorrection comment updated. Clear/switch notices stay.
+- User question: live words "not filling in sometimes" after the server
+  reloads -> answered: the ~120 s idle-resident window + warmServer
+  overlap cover back-to-back sessions; the cold-start lag itself is
+  unaddressed -> proposed #28 post-v0.6.0 (pre-warm / longer window /
+  warming pill state).
+- RELEASE PENDING USER GO: merge live-dictation-remake -> main, bump
+  0.6.0 (chore commit + annotated tag v0.6.0), push origin main + tag,
+  close #7-#12/#17/#18/#21/#22/#23 (#7 spec revision; #16/#19 stay
+  open), clean worktrees K:\wt\8-27.
+- Integration branch live-dictation-remake @ 422376c + this ledger
+  commit. Closed: #13/#14/#15/#24/#25/#26/#27.
