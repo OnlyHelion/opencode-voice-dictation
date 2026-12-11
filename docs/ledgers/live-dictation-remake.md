@@ -281,51 +281,43 @@ behaviour is in #12's copy checklist. Details: archive/live-dictation-remake-tic
 Details in archive/live-dictation-remake-tickets.md. #17 decisions: EDITS
 WIN; FIX #17 FIRST (v0.6.0 waits).
 
-## Fix #17 merged (2026-12-11) - growth-only non-destructive draft
+## Fix #17 - MERGED b95ca7d (details archived)
 
-- fix-17-growth-only-draft 310c62e, merged b95ca7d (--no-ff). Suite 63/63
-  (+6 tests in test/live-session.test.ts), check + bundle green, dist
-  committed with source.
-- Design: three pure seams in live-session.ts - extendDraft (the rendered
-  draft is never rewritten; a fresh decode extends only when it starts with
-  the rendered text; a revision = skip the tick, the final pass repairs),
-  planDraftWrite (yield/none/append), userEdited (the shared divergence
-  predicate). gui.tsx write path: pre-write divergence check; FIRST placement
-  setText(baseline+draft) (deterministic end; composer verified unchanged);
-  later writes composer.insert(suffix) + verify text()===baseline+next,
-  mismatch => yielded=true (leave the misplaced suffix - surgery could erase
-  a concurrent edit; edits win). yielded survives to finish()/discard().
-- Edits win: finish() gates on yielded || userEdited (catches an edit between
-  the last tick and finish) -> notify "Your edits were kept; auto-repair was
-  skipped", composer untouched. discard() restores the baseline ONLY while
-  the composer === baseline+rendered (pure trace, story 22); diverged -> the
-  user's text is kept.
-- Coordinator verified: the finish() guard sits AFTER the final decode - that
-  decode arms the 120 s idle timer main-side (ticket #10), so a yielded
-  session still releases the engine; the "wasted" decode is lifecycle-
-  load-bearing, not waste. GLOSSARY: "rendered draft" + "yield" added.
-- Retest checkpoints (host behaviour the subagent could not drive): (1) TOP
-  RISK - insert() must be reflected by an immediate text() read; if the host
-  defers it, the post-write verify yields spuriously (draft stops growing
-  after the first append - safe degradation, loud failure); (2) a bare click
-  redirects the next insert (one suffix misplaced, then yield); (3) insert
-  vs an active selection; (4) first-write setText -> cursor at end -> later
-  inserts append at the end.
-- Pre-check OK, awaiting user retest. Notes: fix-17-growth-only-log.md.
+Growth-only non-destructive draft: extendDraft/planDraftWrite/userEdited pure
+seams, first-write setText + insert-and-verify writes, yield-on-takeover,
+edits-win guards in finish()/discard(). Suite 63/63. Retest: growth-only
+CONFIRMED; slowness -> #18. Details: archive/live-dictation-remake-tickets.md.
+
+## Retest #17 findings (2026-12-11, user) - growth-only CONFIRMED; #18 filed
+
+- Grow-only works: text grows at the end, nothing already rendered is
+  replaced. Core ask met. #17 kept OPEN (retest not passed).
+- NEW: "very slow with the live dictation now ... taken long time to add the
+  things that I'm saying". Hypothesis: revision-skipping rejects ticks whose
+  head differs by punctuation retro-fitting (52%->14% churn was word-change;
+  punctuation-only diffs block pure extensions) -> early renders stall,
+  catch up in bursts. FILED #18 (quantify + normalised-extension rule),
+  dispatched -> K:\wt\18 fix-18-growth-rule.
+- "I don't feel like I ever see a final repair at all" + "the final one just
+  throws out anything I changed" (contradicts edits-win): clarifying with
+  the user (notification seen? slowness shape? cursor test detail? what the
+  final showed). #18 subagent runs a READ-ONLY guard-path trace in parallel.
+- Cursor data point: user moved the cursor mid-draft; spoken words still "got
+  added to the end" - host insert() may ignore bare-click cursor positions
+  (good for yield over-sensitivity; pending user confirmation).
 
 ## Next
 
-- #17 MERGED (b95ca7d): retest list delivered (growth-only; edits win; cancel
-  after edit; final repair; checkpoints incl. the insert()-sync top risk).
-  Only the user's result passes.
-- After retest passes: #12 (copy per its checklist + #17 behaviour: growth-only
-  draft, yield/edits-win, cancel; bump 0.6.0 + annotated tag + push), resolve
-  #8-#12 + spec #7 (cap decision; #17 spec revision: wholesale-replacement
-  lines 101-105 + accepted-limitation lines 134-135 revised by user decision),
-  clean up worktrees K:\wt\8-17.
-- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0.
-- Integration branch live-dictation-remake @ b95ca7d. Worktrees K:\wt\8-17
-  idle (cleanup after release).
-- Evidence: implementer notes ticket-{8,9,10}-implementer-log.md + fix-17-
-  growth-only-log.md; probes ticket{8,9,10,11}-probe\ + fix13/fix15-probe\;
-  review notes code-review-*.md.
+- #18 IN FLIGHT -> K:\wt\18 fix-18-growth-rule (quantify revision-blocking;
+  normalised-extension growth rule; TDD seams; invariants: rendered words
+  never rewritten, non-destructive writes, yield/edits-win unchanged).
+  Secondary read-only: finish()/discard() guard-path trace for the user's
+  "throws out anything I changed" report.
+- USER CLARIFICATIONS pending (notification seen? slowness shape? cursor
+  test? final-pass outcome?). Answers may file another ticket (guard bug or
+  yield over-firing) or close this line as by-design + communication.
+- After #18 + clarifications: retest list; then #12 (copy per checklist +
+  #17/#18 behaviour; bump 0.6.0 + annotated tag + push), resolve #8-#12 +
+  spec #7 (cap decision; #17 spec revision), clean up worktrees.
+- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #17 open (retest).
+- Integration branch live-dictation-remake @ c0e3d78.
