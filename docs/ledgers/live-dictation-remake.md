@@ -96,3 +96,29 @@ issue19-host-composer.md, issue29-composer-scroll.md).
   fingerprint: dest silence would show as "words live but No speech
   detected on stop". NOT pushed. Issue relabelled ready-for-human;
   hand-check steps posted. Agent record: notes\issue16-implementation.md.
+- #29 DONE (code) + VERIFIED: commit d06235e on main (agent-delegated,
+  coordinator-verified 2026-12-11 - glue diff + module + tests read,
+  102/102 re-run, check green, hook green at commit). NEW
+  src/composer-follow.ts: pure seam (pin machine, caret reveal math
+  verbatim from the host paste pattern, bottom-stick, 250ms self-scroll
+  window, 2px at-bottom epsilon) + isolated DOM glue (visible-composer
+  resolution with history-preview fallback, ResizeObserver trigger +
+  post-insert poke, silent no-op on drift). gui.tsx: attach at start,
+  poke after a clean insert, detach at every teardown (discard BEFORE
+  the restore; finish early exits; delivery = one macrotask later via a
+  captured per-instance handle). NEW test/composer-follow.test.ts: 15
+  pure tests; suite 87 -> 102. Seam gap documented (the DOM glue has no
+  node seam - the hand-check covers it). Isolation promise: deleting
+  the module + hooks retires the stopgap when upstream
+  anomalyco/opencode#70233 ships. NOT pushed. Issue relabelled
+  ready-for-human; hand-check steps posted (long dictation stays
+  visible, scroll-away not fought, scroll-back re-pins, cancel /
+  quick-stop / typing no chase). Agent record:
+  notes\issue29-implementation.md.
+- QUEUE EMPTY (2026-12-11): #19/#16/#29 all implemented, verified and
+  committed on main (e465a0b, b2f1a8d, d06235e + the ledger records);
+  all three await the user's Desktop hand-check session - ONE restart
+  covers all (the committed bundle carries every fix). #28 remains
+  gated on a real occurrence's renderer.log. Next after the hand-checks:
+  push main (8 commits ahead of origin after this record) and close the
+  three issues on user confirmation.
