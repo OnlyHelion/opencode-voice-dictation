@@ -286,3 +286,36 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   vs an active selection; (4) first-write setText -> cursor at end -> later
   inserts append at the end.
 - Pre-check OK, awaiting user retest. Notes: fix-17-growth-only-log.md.
+
+## Retest #17 findings (2026-12-11, user) - growth-only CONFIRMED; #18 filed
+
+- Grow-only works: text grows at the end, nothing already rendered is
+  replaced. Core ask met. #17 kept OPEN (retest not passed).
+- NEW: "very slow with the live dictation now ... taken long time to add the
+  things that I'm saying". Hypothesis: revision-skipping rejects ticks whose
+  head differs by punctuation retro-fitting (52%->14% churn was word-change;
+  punctuation-only diffs block pure extensions) -> early renders stall,
+  catch up in bursts. FILED #18 (quantify + normalised-extension rule),
+  dispatched -> K:\wt\18 fix-18-growth-rule.
+- "I don't feel like I ever see a final repair at all" + "the final one just
+  throws out anything I changed" (contradicts edits-win): clarifying with
+  the user (notification seen? slowness shape? cursor test detail? what the
+  final showed). #18 subagent runs a READ-ONLY guard-path trace in parallel.
+- Cursor data point: user moved the cursor mid-draft; spoken words still "got
+  added to the end" - host insert() may ignore bare-click cursor positions
+  (good for yield over-sensitivity; pending user confirmation).
+
+## Fix #17b merged (2026-12-11) - clipboard delivery on yield
+
+- Q&A answers (user): notice WAS seen (yield path works as designed);
+  slowness is "steady but delayed" (fed to #18); cursor test: host insert()
+  IGNORES bare-click positions (words append at the end, verify passes) -
+  the "misplaced suffix" gap does NOT occur; yield only fires on real
+  edits. "Post-edit speech missing" = REAL delivery gap: speech after the
+  takeover is recorded but delivered nowhere.
+- FIX (coordinator direct, K:\wt\19 fix-17b-yield-clipboard e6e37dc, merged
+  d4d6303): the finish() yield guard now ctx.system.copy(text) + notice
+  "Your edits were kept. The full transcript - including words spoken after
+  you started editing - is on the clipboard." Composer untouched.
+  Auto-appending post-yield speech = follow-up option pending user feedback.
+  Gates 63/63 + check + bundle green, dist committed.

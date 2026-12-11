@@ -288,50 +288,48 @@ seams, first-write setText + insert-and-verify writes, yield-on-takeover,
 edits-win guards in finish()/discard(). Suite 63/63. Retest: growth-only
 CONFIRMED; slowness -> #18. Details: archive/live-dictation-remake-tickets.md.
 
-## Retest #17 findings (2026-12-11, user) - growth-only CONFIRMED; #18 filed
+## Retest #17 + fix #17b - ARCHIVED (growth-only confirmed; clipboard on yield)
 
-- Grow-only works: text grows at the end, nothing already rendered is
-  replaced. Core ask met. #17 kept OPEN (retest not passed).
-- NEW: "very slow with the live dictation now ... taken long time to add the
-  things that I'm saying". Hypothesis: revision-skipping rejects ticks whose
-  head differs by punctuation retro-fitting (52%->14% churn was word-change;
-  punctuation-only diffs block pure extensions) -> early renders stall,
-  catch up in bursts. FILED #18 (quantify + normalised-extension rule),
-  dispatched -> K:\wt\18 fix-18-growth-rule.
-- "I don't feel like I ever see a final repair at all" + "the final one just
-  throws out anything I changed" (contradicts edits-win): clarifying with
-  the user (notification seen? slowness shape? cursor test detail? what the
-  final showed). #18 subagent runs a READ-ONLY guard-path trace in parallel.
-- Cursor data point: user moved the cursor mid-draft; spoken words still "got
-  added to the end" - host insert() may ignore bare-click cursor positions
-  (good for yield over-sensitivity; pending user confirmation).
+Details in archive/live-dictation-remake-tickets.md. #17 stays OPEN (retest);
+#17b merged d4d6303; slowness -> #18.
 
-## Fix #17b merged (2026-12-11) - clipboard delivery on yield
+## Fix #18 merged (2026-12-11) - growth rule: sig-prefix + single-word recovery
 
-- Q&A answers (user): notice WAS seen (yield path works as designed);
-  slowness is "steady but delayed" (fed to #18); cursor test: host insert()
-  IGNORES bare-click positions (words append at the end, verify passes) -
-  the "misplaced suffix" gap does NOT occur; yield only fires on real
-  edits. "Post-edit speech missing" = REAL delivery gap: speech after the
-  takeover is recorded but delivered nowhere.
-- FIX (coordinator direct, K:\wt\19 fix-17b-yield-clipboard e6e37dc, merged
-  d4d6303): the finish() yield guard now ctx.system.copy(text) + notice
-  "Your edits were kept. The full transcript - including words spoken after
-  you started editing - is on the clipboard." Composer untouched.
-  Auto-appending post-yield speech = follow-up option pending user feedback.
-  Gates 63/63 + check + bundle green, dist committed.
+- fix-18-growth-rule 32e1d6e, merged aeb2ca2 (--no-ff). Suite 71/71 (+8
+  tests), check + bundle green, dist committed. GLOSSARY updated.
+- Quantification (fix18-probe, 72 s TTS, 2 s steps): the raw startsWith
+  rule rendered 2x in 70 s (97/163 words never rendered) - a retro-fitted
+  period locked the head and rejected EVERY later tick. 33 rejected ticks =
+  12 punctuation/whitespace-only + 21 single-word flip-flops, zero rephrases.
+- NEW RULE (extendDraft): (1) sig-prefix extension - head comparison on
+  significant chars only (letters+digits, case-folded); suffix = the
+  decode's raw tail after the mapped head; mid-word continuation only on
+  genuine completion; rendered punctuation kept, one-space separation
+  ("hello. world", never "hello., world"). (2) single-word-revision
+  recovery - exactly one revised word, others align 1:1, decode grows in
+  words, tail does not duplicate the revised word -> append the new words;
+  the revised word keeps what was rendered. k>=2 recovery measured WORSE -
+  rejected. Result: 13 renders, every tick renders @2-26 s (max gap 2 s),
+  rate 0.19/s vs 0.03/s. Rendered words never rewritten; glue/yield/
+  final-pass untouched (coordinator hand-traced the edge cases).
+- RESIDUAL RISK: re-freeze if >=2 word revisions hit one decode (probe
+  passage @28 s); final pass repairs. Watch in retest.
+- Secondary read-only trace -> filed (needs-triage): baseline captured from
+  composer.text() which is empty until the stored draft loads (start-instant
+  race could replace the stored draft or yield the session); composer handle
+  resolves via screen routing at call time (mid-dictation session switch).
 
 ## Next
 
-- #18 IN FLIGHT -> K:\wt\18 fix-18-growth-rule (quantify revision-blocking;
-  "steady but delayed" shape + bare-click finding fed in; normalised-
-  extension growth rule; TDD seams; invariants unchanged). Secondary
-  read-only guard-path trace in parallel.
-- #17b merged (d4d6303): clipboard delivery on yield.
-- #17 stays OPEN: after #18 merges, retest list (growth-rule speed; clean-
-  session repair check; yield + post-edit speech via clipboard; cancel
-  unchanged). Then #12 (copy per checklist + #17/#18 behaviour; bump 0.6.0 +
-  annotated tag + push), resolve #8-#12 + spec #7 (cap decision; #17 spec
-  revision), clean up worktrees.
+- #18 MERGED (aeb2ca2): growth rule renders past punctuation retro-fits and
+  single-word revisions (probe: 2 renders/70 s -> every tick renders, max
+  gap 2 s). #17b merged (d4d6303): clipboard delivery on yield.
+- NOW: combined retest list delivered (Desktop restart; growth-rule speed;
+  clean-session final repair; yield + clipboard delivery of post-edit
+  speech; cancel unchanged; watch for a mid-session stall = the residual
+  > =2-revision re-freeze risk). Only the user's result passes.
+- After retest passes: close #17 + #18; #12 (copy per checklist + #17/#18
+  behaviour; bump 0.6.0 + annotated tag + push); resolve #8-#12 + spec #7
+  (cap decision; #17 spec revision); clean up worktrees K:\wt\8-19.
 - Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0.
-- Integration branch live-dictation-remake @ d4d6303.
+- Integration branch live-dictation-remake @ aeb2ca2.
