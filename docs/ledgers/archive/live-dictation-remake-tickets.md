@@ -211,3 +211,46 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   second while doing nothing" - process unconfirmed, possible probe
   contamination (investigator engines were running); forwarded to #15 as a
   hint (peak RSS during long decodes, idle-window check, multi-process check).
+
+## Retest 1 (2026-12-11, user) - cancel PASS; churn decision reopened as #17
+
+- Retest results: #2 cancel "works" (Escape/pill/PTT) -> #14 RESOLVED +
+  CLOSED. #3 short dictation OK. #4 long recording was done (user dictated
+  at length; no flow complaints).
+- User REOPENED the churn decision: "i dont like how the text keeps getting
+  replaced all the time" + cannot move the cursor and fix earlier text
+  mid-dictation (whisper-era growth-only behaviour was better on this).
+  -> filed #17 (growth-only draft, non-destructive writes). #13's
+  "accept + document" stands reversed on user preference; #17 revises the
+  spec's "wholesale replacement" (lines 101-105) and mid-dictation-edit
+  "accepted limitation" (lines 134-135) decisions.
+- API discovery: Composer.insert() exists - inserts at the user's last
+  cursor (else end), non-destructive, focus stays; no cursor/range read
+  (spec premise half-right). Archaeology: whisper-era draft was append-only
+  via setText (same overwrite limitation existed, but pure growth).
+- User decisions on #17: EDITS WIN (takeover -> dictation stops writing,
+  recording continues, edited text kept at the end + notice); FIX #17 FIRST
+  (v0.6.0 waits for it + retest).
+
+## Fix #15 resolved (2026-12-11) - bounded arena high-water, no leak
+
+- Subagent K:\wt\15 probed through the repo's own live-server glue on real
+  speech (fix15-probe\; notes fix-15-memory-log.md). No code change; branch =
+  integration, gates green.
+- RSS (idle baseline 705 MB): scales with decode length - 30 s: 1043 / 60 s:
+  1530 / 120 s: 2311 / 240 s: ~4000 / 300 s: 4611; two repeated 300 s
+  decodes add deterministic ~+2956 MB steps then go DEAD FLAT (7566-7627 MB
+  sustained, private peak 9235) = onnxruntime arena high-water from decode-
+  length history; not returned until process exit. No idle growth/spikes
+  (2 s + 500 ms sampling); no per-decode creep (20 x 5 s flat at 808); no
+  our-side accumulation (log ring 64 KB cap, server log flat, temp dir
+  cleaned, window buffer ~19 MB cap); no two-engine path (killSlot-before-
+  spawn, generation guard, ws.onclose kill, watchdog); gates correct.
+- 7000 MB sighting explained: single-process high-water on 240-300 s decodes
+  (probe hit 7627 MB the same minute as the sighting; a long final-pass
+  decode also holds 6.7-7.6 GB through the 120 s residency window).
+- DECISION: ACCEPT + DOCUMENT - bounded engine-internal, no onnxruntime
+  hacks; worst case ~25% of this 31 GB machine (paged on 16 GB), released on
+  idle-stop (~2 min)/cancel/exit. Memory behaviour added to the #12 copy
+  checklist (comment filed). #15 resolved + closed. Options not taken: lower
+  cap / shorten idle window (functionality trade-offs).

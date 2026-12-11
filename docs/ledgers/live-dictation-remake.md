@@ -269,62 +269,63 @@ Discoverable cancel: bare Escape while recording + visible Cancel pill +
 hinted listening-pill title; new src/keys.ts pure predicates + 8 tests,
 suite 57/57. Details: archive/live-dictation-remake-tickets.md.
 
-## Fix #15 resolved (2026-12-11) - bounded arena high-water, no leak, no code change
+## Fix #15 - RESOLVED + CLOSED (details archived)
 
-- Subagent K:\wt\15 probed through the repo's own live-server glue on real
-  speech (fix15-probe\; notes fix-15-memory-log.md). No code change; branch =
-  integration, gates green.
-- RSS (idle baseline 705 MB): scales with decode length - 30 s: 1043 / 60 s:
-  1530 / 120 s: 2311 / 240 s: ~4000 / 300 s: 4611; two repeated 300 s
-  decodes add deterministic ~+2956 MB steps then go DEAD FLAT (7566-7627 MB
-  sustained, private peak 9235) = onnxruntime arena high-water from decode-
-  length history; not returned until process exit. No idle growth/spikes
-  (2 s + 500 ms sampling); no per-decode creep (20 x 5 s flat at 808); no
-  our-side accumulation (log ring 64 KB cap, server log flat, temp dir
-  cleaned, window buffer ~19 MB cap); no two-engine path (killSlot-before-
-  spawn, generation guard, ws.onclose kill, watchdog); gates correct.
-- 7000 MB sighting explained: single-process high-water on 240-300 s decodes
-  (probe hit 7627 MB the same minute as the sighting; a long final-pass
-  decode also holds 6.7-7.6 GB through the 120 s residency window).
-- DECISION: ACCEPT + DOCUMENT - bounded engine-internal, no onnxruntime
-  hacks; worst case ~25% of this 31 GB machine (paged on 16 GB), released on
-  idle-stop (~2 min)/cancel/exit. Memory behaviour added to the #12 copy
-  checklist (comment filed). #15 resolved + closed. Options not taken: lower
-  cap / shorten idle window (functionality trade-offs).
+Bounded onnxruntime arena high-water (no leak): RSS scales with decode length
+(worst ~7.6 GB peak at 300 s, dead flat after), released on idle-stop/cancel/
+exit. The 7000 MB sighting = a single long decode. ACCEPT + DOCUMENT; memory
+behaviour is in #12's copy checklist. Details: archive/live-dictation-remake-tickets.md.
 
-## Retest 1 (2026-12-11, user) - cancel PASS; churn decision reopened as #17
+## Retest 1 - ARCHIVED (cancel PASS -> #14 closed; churn reopened as #17)
 
-- Retest results: #2 cancel "works" (Escape/pill/PTT) -> #14 RESOLVED +
-  CLOSED. #3 short dictation OK. #4 long recording was done (user dictated
-  at length; no flow complaints).
-- User REOPENED the churn decision: "i dont like how the text keeps getting
-  replaced all the time" + cannot move the cursor and fix earlier text
-  mid-dictation (whisper-era growth-only behaviour was better on this).
-  -> filed #17 (growth-only draft, non-destructive writes). #13's
-  "accept + document" stands reversed on user preference; #17 revises the
-  spec's "wholesale replacement" (lines 101-105) and mid-dictation-edit
-  "accepted limitation" (lines 134-135) decisions.
-- API discovery: Composer.insert() exists - inserts at the user's last
-  cursor (else end), non-destructive, focus stays; no cursor/range read
-  (spec premise half-right). Archaeology: whisper-era draft was append-only
-  via setText (same overwrite limitation existed, but pure growth).
+Details in archive/live-dictation-remake-tickets.md. #17 decisions: EDITS
+WIN; FIX #17 FIRST (v0.6.0 waits).
+
+## Fix #17 merged (2026-12-11) - growth-only non-destructive draft
+
+- fix-17-growth-only-draft 310c62e, merged b95ca7d (--no-ff). Suite 63/63
+  (+6 tests in test/live-session.test.ts), check + bundle green, dist
+  committed with source.
+- Design: three pure seams in live-session.ts - extendDraft (the rendered
+  draft is never rewritten; a fresh decode extends only when it starts with
+  the rendered text; a revision = skip the tick, the final pass repairs),
+  planDraftWrite (yield/none/append), userEdited (the shared divergence
+  predicate). gui.tsx write path: pre-write divergence check; FIRST placement
+  setText(baseline+draft) (deterministic end; composer verified unchanged);
+  later writes composer.insert(suffix) + verify text()===baseline+next,
+  mismatch => yielded=true (leave the misplaced suffix - surgery could erase
+  a concurrent edit; edits win). yielded survives to finish()/discard().
+- Edits win: finish() gates on yielded || userEdited (catches an edit between
+  the last tick and finish) -> notify "Your edits were kept; auto-repair was
+  skipped", composer untouched. discard() restores the baseline ONLY while
+  the composer === baseline+rendered (pure trace, story 22); diverged -> the
+  user's text is kept.
+- Coordinator verified: the finish() guard sits AFTER the final decode - that
+  decode arms the 120 s idle timer main-side (ticket #10), so a yielded
+  session still releases the engine; the "wasted" decode is lifecycle-
+  load-bearing, not waste. GLOSSARY: "rendered draft" + "yield" added.
+- Retest checkpoints (host behaviour the subagent could not drive): (1) TOP
+  RISK - insert() must be reflected by an immediate text() read; if the host
+  defers it, the post-write verify yields spuriously (draft stops growing
+  after the first append - safe degradation, loud failure); (2) a bare click
+  redirects the next insert (one suffix misplaced, then yield); (3) insert
+  vs an active selection; (4) first-write setText -> cursor at end -> later
+  inserts append at the end.
+- Pre-check OK, awaiting user retest. Notes: fix-17-growth-only-log.md.
 
 ## Next
 
-- USER DECISIONS on #17 (2026-12-11): (1) EDITS WIN - when the user takes
-  over the composer mid-dictation, dictation stops writing there (recording
-  continues); at the end the edited text is kept + a notice that the
-  auto-repair was skipped. (2) FIX #17 FIRST - v0.6.0 waits for #17 + its
-  retest.
-- #17 dispatched -> K:\wt\17 fix-17-growth-only-draft (growth-only rendering
-  - non-destructive insert writes + verify-and-yield takeover detection;
-    tdd seams; edge cases flagged: first-write cursor, cancel-after-edit).
-- After #17 merges: retest (growth-only; mid-dictation edits survive; final
-  policy; cancel/Enter/poison unchanged), then #12 (copy per its checklist +
-  #17 behaviour), release hygiene v0.6.0, resolve #8-#12 + spec #7 (cap
-  decision; #17 spec revision), clean up worktrees K:\wt\8-17.
-- Fix round complete: #13/#14/#15 closed. #16 = quiet-input gain, post-0.6.0.
-- Integration branch live-dictation-remake @ e2fbfc6. Worktrees K:\wt\8-15
-  idle (cleanup after release); K:\wt\17 in flight.
-- Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
-  ticket{8,9,10,11}-probe\; review notes code-review-*.md.
+- #17 MERGED (b95ca7d): retest list delivered (growth-only; edits win; cancel
+  after edit; final repair; checkpoints incl. the insert()-sync top risk).
+  Only the user's result passes.
+- After retest passes: #12 (copy per its checklist + #17 behaviour: growth-only
+  draft, yield/edits-win, cancel; bump 0.6.0 + annotated tag + push), resolve
+  #8-#12 + spec #7 (cap decision; #17 spec revision: wholesale-replacement
+  lines 101-105 + accepted-limitation lines 134-135 revised by user decision),
+  clean up worktrees K:\wt\8-17.
+- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0.
+- Integration branch live-dictation-remake @ b95ca7d. Worktrees K:\wt\8-17
+  idle (cleanup after release).
+- Evidence: implementer notes ticket-{8,9,10}-implementer-log.md + fix-17-
+  growth-only-log.md; probes ticket{8,9,10,11}-probe\ + fix13/fix15-probe\;
+  review notes code-review-*.md.
