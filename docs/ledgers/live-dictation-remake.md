@@ -240,36 +240,11 @@ unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
   carry the falsified 10-min claims - to be corrected when tickets resolve.
 - Evidence: %TEMP%\opencode\ticket11-probe\ (probe1-5 + sweep/bracket outputs).
 
-## Code-review pass (2026-12-11) - feature #8-#11 reviewed; fixes merged
+## Code-review pass - ARCHIVED (finished): see archive/live-dictation-remake-tickets.md
 
-- Ran the code-review skill on the integration branch (base main 18d73dc, HEAD
-  a106904): Standards + Spec axes as two fresh subagents at once (step 7).
-- STANDARDS: zero documented-standard violations (Ipc id, no-build-scripts,
-  dist-with-source, Windows-only, engine lookup, setup/main split, GLOSSARY
-  language all clean). Five baseline smells (judgement calls): (1) duplicated
-  poison-once shape in gui.tsx; (2) Divergent Change - live-server.ts 841 lines
-  changes for ~4 reasons; (3) duplicated "wait out in-progress start"; (4)
-  utterance-shape data clump; (5) SOUND_LEVEL cross-boundary (main-half
-  live-server.ts imports the window-half recorder.ts).
-- SPEC: zero scope creep, zero wrong implementations (US1-14, 17-24 verified
-  present; watermark / trim-gate / US16 / US21 candidates examined and cleared).
-  Two findings: settings-row + README copy still say "placeholder" (US25/26) -
-  that is ticket #12's planned work, gated on the hand-check, NOT a defect; and
-  a stale comment (live-session.ts:116 "~19 MB at the 10-minute cap") the
-  cap-fix missed.
-- FIXED (code-review-fixes 059284b, merged d1497bf; gates 49/49 + check +
-  bundle): the stale comment (buffer is Float32Array f32 -> ~19 MB at the 5-min
-  cap, ~53-58 MB at mic rate); the poison-once duplication (extracted the
-  poisonServer helper in gui.tsx); the in-progress-start duplication (extracted
-  awaitInflightStart in live-server.ts). All behaviour-preserving - verified by
-  diff re-read; the glue is not unit-covered, so the 49-test suite + careful
-  reading + the user hand-check are the safety net.
-- DEFERRED tech debt (judgement calls, not blocking the release): smell #2
-  (split live-server.ts - high regression risk on probe-covered glue so close
-  to release), #4 (utterance-shape clump - Schema-derivation awkward, marginal
-  value), #5 (move SOUND_LEVEL to wav.ts - 5-file churn for a mild smell with
-  no runtime issue). Notes: %TEMP%\opencode\live-dictation-remake-notes\
-  code-review-{standards,spec}.md + code-review-fixes-log.md.
+Fixes merged d1497bf (poisonServer + awaitInflightStart helpers, cap-size
+comment). Deferred tech debt: live-server.ts split, utterance-shape clump,
+SOUND_LEVEL move.
 
 ## Hand-check results (2026-12-11, user Desktop test @ 884ce0c) - loop step 1
 
@@ -301,19 +276,27 @@ unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
   investigation must check pipeline audio loss (recorder->WAV->final pass /
   trim) vs a genuine model miss (Parakeet dropping a short interjection).
 - #9 long recording: user skipped.
+- TICKETS FILED 2026-12-11: #13 (churn + real word loss), #14 (cancel
+  discoverability), #15 (engine memory ~1 GB+). Labels ready-for-agent;
+  bodies at %TEMP%\opencode\live-dictation-remake-notes\issue-*.md; #13 also
+  carries the final-transcript clarification as a comment.
 
 ## Next
 
-- Code-review pass DONE (fixes merged d1497bf). #8-#11 + the review fixes are
-  on live-dictation-remake. PAUSED for the user Desktop hand-check of the whole
-  feature (spec #7 watch list, adjusted: recordings cap at 5 min, not 10).
-- After the hand-check passes: fix any findings (new tickets per the loop), then
-  #12 (docs/copy must describe the 5-min cap + the engine ceiling; then release
-  hygiene v0.6.0), then resolve the tickets (record the cap decision on spec #7
-  - #11 there), then clean up the worktrees.
-- Integration branch live-dictation-remake @ d1497bf. Worktrees K:\wt\8-11 +
-  K:\wt\cr done (cleanup after the release).
-- Evidence: implementer notes at
-  %TEMP%\opencode\live-dictation-remake-notes\ticket-{8,9,10}-implementer-log.md;
-  #11 probes in %TEMP%\opencode\ticket11-probe\; review notes in
-  code-review-{standards,spec,fixes-log}.md.
+- Hand-check loop step 2/3 IN FLIGHT: #13 -> K:\wt\13 fix-13-draft-churn
+  (ses_d9b12fa4fffePuJvIV2Yi6UEQK; word-loss pipeline vs model-miss + churn
+  quantification; stitching deviations need coordinator sign-off), #14 ->
+  K:\wt\14 fix-14-cancel-discoverability (ses_d9b12fa4fffe7Je8357AzknMjb;
+  Escape bind vs pill affordance, PTT interaction). #15 QUEUED for the next
+  open slot (measure engine RSS: bounded arena vs leak; "grows while idle"
+  suspicious; probe3e-leak.mjs + ticket11-probe assets reusable). Notes:
+  fix-13-investigation.md, fix-14-cancel-log.md; probes fix13-probe\.
+- Per merge: verify the diff, --no-ff into live-dictation-remake, ledger
+  entry (archive when >20 KB), rebuild dist. Then a short numbered retest
+  list; only the user's result passes. After the hand-check passes: #12
+  (docs/copy 5-min cap + engine ceiling; release v0.6.0), resolve tickets
+  (cap decision on #7/#11), clean up worktrees K:\wt\8-14.
+- Integration branch live-dictation-remake @ cb13ee0. Worktrees K:\wt\8-11 +
+  K:\wt\cr done (cleanup after release); K:\wt\13 + K:\wt\14 in flight.
+- Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
+  ticket{8,9,10,11}-probe\; review notes code-review-*.md.
