@@ -187,9 +187,47 @@ tickets (grilling gate).
   chain keeps merges clean. No prefactor identified (seams are clean
   additions; the trim revival rides T2).
 
+## Ticket #8 done (2026-12-11) - live draft tracer, awaiting hand-check
+
+- Branch ticket-8-live-draft-tracer @ dcd2d6e (base f1e9c50 = integration
+  tip; its own merge of the integration branch was a no-op). Clean tree,
+  DCO signed, dist rebuilt + committed. Merged into the integration
+  branch as bcfac53 (--no-ff).
+- 12 new tests at the two confirmed pure seams (suite 44/44): live-session.ts
+  (window: downsample-on-arrival, growing buffer + watermark, RMS gate vs
+  SOUND_LEVEL, tick decisions, baseline+draft) and live-server.ts (main:
+  frame encode/parse + minimal resident ws-server lifecycle). Test pins the
+  frame: [u32 rate][u32 payload BYTE count = n*4][f32 samples] - the
+  archaeology/spike "float32 count" note was wrong, verified against the
+  official python example.
+- Ipc +3 (id unchanged): startLiveServer / stopLiveServer (never throw) +
+  transcribeUtterance (f32 LE samples -> String). Recorder tap only when
+  onSamples is passed; toggle off = zero behavior change.
+- Flags decided by throwaway probes (%TEMP%\opencode\ticket8-probe\):
+  nemo_transducer (warm-disk A/B: ready ~1370 vs ~2500 ms OMIT, transcripts
+  unchanged; help's values list incomplete), --num-threads=parakeetThreads()
+  (intra-op for one stream, k2-fsa #289), --max-utterance-length=660
+  (over-length REJECTS the connection).
+- Glue e2e vs the real server + bundle: draft converges (1.0s "Looks to be
+  fine." -> 2.0s "...for me."), 76-139 ms/utterance resident, silence -> "",
+  pause gate steady, RAM 705-735 MB (spec est. ~650 MB-1 GB), zero orphans
+  after stop. Probe caught a real bug: temp log-dir rmSync threw EPERM
+  post-kill on Windows; fixed best-effort + removal on process close.
+- Scope held: final pass UNCHANGED (insert-at-cursor); residency/idle/
+  orphan/degradation = #10, draft replacement = #9.
+- Setup-commit fmt miss (not #8): f1e9c50 committed GLOSSARY.md + this
+  ledger pre-oxfmt (fmt:fix ran after staging); fixed in a8a7da0 before the
+  merge. Lesson: stage AFTER fmt:fix - the hook checks the working tree,
+  not the index.
+- Remaining: user Desktop hand-check (toggle on/off, both triggers, pause
+  steadiness); the formal hand-check gates the release (#12).
+
 ## Next
 
-- Execution awaits the user's go (repo pattern: implement-spec skill -
-  integration branch + worktrees + implementer subagents). Frontier: #8.
-- Uncommitted tree: GLOSSARY.md + this ledger ride the first commit of the
-  new integration branch.
+- Frontier: #9 (final pass rides the resident engine, trailing silence
+  trimmed). Chain #9 -> #10 -> #11 -> #12; #12 gated on the user Desktop
+  hand-check (spec #7 watch list).
+- Integration branch live-dictation-remake @ bcfac53 (merge #8). Worktrees:
+  K:\wt\8 done (cleanup after the chain); K:\wt\9 on ticket-9-final-pass.
+- Ticket #8 evidence + hand-check list: the implementer notes at
+  %TEMP%\opencode\live-dictation-remake-notes\ticket-8-implementer-log.md.
