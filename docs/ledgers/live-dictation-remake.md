@@ -323,13 +323,22 @@ Growth rule: sig-prefix extension (punctuation/whitespace/case never block)
 
 ## Next
 
-- #20 DESIGN IN FLIGHT (K:\wt\20): definitive insert() placement answer +
-  cursor-position rendering design (or honest options map). User decision
-  pending on clipboard-vs-auto-append (#5).
+- #21 MERGED (177412f, via fix-17c-auto-append 07c8329): user chose AUTO-
+  APPEND over clipboard. New pure seam spokenAfter(rendered, final) - raw
+  fast path (incl. mid-word continuation) + word-level sig-LCP, tail = final's
+  raw words from the first differing word. finish() yield branch appends at
+  the end via setText (content-preserving), two-variant notice; clipboard
+  path removed. GLOSSARY: yield updated + auto-append entry. Suite 72/72,
+  check + bundle green, dist committed. Awaits retest: edit mid-dictation,
+  keep speaking, stop -> post-edit words at the end, edited text intact.
+- #20 DESIGN IN FLIGHT (K:\wt\20, ses_d99acb9eaffe005OK9ZVSnKgc3):
+  definitive insert() placement answer + cursor-position rendering design
+  (or honest options map). If clicks CAN anchor insert(), the yield model
+  above may be revisited for cursor-landed sessions.
 - #2 intermittent stalls: HOLD until #20's model decision.
-- #17/#18 stay OPEN (retest 2 partial: #2 intermittent). #12 (copy +
-  release v0.6.0) gated on all of the above passing retest.
+- #17/#18/#21 stay OPEN (retest pending). #12 (copy + release v0.6.0) gated
+  on all of the above passing retest.
 - Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 = trace
   edges (needs-triage).
-- Integration branch live-dictation-remake @ 8d746e2. Worktrees K:\wt\8-19
-  idle; K:\wt\20 in flight.
+- Integration branch live-dictation-remake @ 177412f. Worktrees K:\wt\8-19
+  - K:\wt\21 idle; K:\wt\20 in flight.
