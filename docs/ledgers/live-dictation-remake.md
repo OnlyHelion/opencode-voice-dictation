@@ -321,16 +321,32 @@ archive/live-dictation-remake-tickets.md.
   edit -> edit + placed words kept).
 - 6 (A/C regression): PASS.
 
+## #26 + #27 - MERGED (266f075, 5fad34d) - clear = full session stop, immediate
+
+- #26: the stop-on-empty tick tore down the WHOLE session (recording
+  cancelled, meter off, no final pass; cleared box left as-is; notice
+  first). The first completion claim was FALSE (branch never existed) -
+  caught by the user's retest ("still recording"); implemented for real
+  on fix-26-clear-stop 5dc0bc7 + correction comment on #26. LESSON:
+  never report a commit that git log cannot show.
+- User retest of #26: "it stopped but it took roughly 2-3 seconds" -
+  detection rode the 2 s decode tick. -> #27: the 100 ms recording meter
+  is now the primary clear detector (same textObservation check +
+  session-identity guard); tick branch kept as backstop; one shared
+  stopForClear teardown. Accepted consequence (GLOSSARY): clear-then-
+  retype does NOT revive the session. fix-27-immediate-clear-stop
+  28f5664. Gates 81/81 both merges, dist committed.
+
 ## Next
 
-- User retests test 4 only (restart Desktop): dictate -> clear ->
-  notice -> pill/meter stop immediately -> nothing recorded/written ->
-  later start begins fresh. PASS -> release.
+- User retests clear-stop once more (restart Desktop): clear -> notice
+  - pill/meter stop within ~100-200 ms -> nothing recorded/written ->
+    later start begins fresh. PASS -> release.
 - Release = #12 (copy: cursor sessions, keep-filling, clear=stop,
   5-min cap, sensitivity floor, memory; bump 0.6.0 + annotated tag +
   push), then close #7-#23 chain (#7 spec revision: yield stories ->
   keep filling; #16 post-release; #19 needs-triage). Reword the #23
   notice ("cursor mode") for edited sessions. Clean worktrees
-  K:\wt\8-26 at release.
-- Integration branch live-dictation-remake @ 266f075 + this ledger
-  commit. Closed so far: #13/#14/#15/#24/#25/#26.
+  K:\wt\8-27 at release.
+- Integration branch live-dictation-remake @ 5fad34d + this ledger
+  commit. Closed so far: #13/#14/#15/#24/#25/#26/#27.
