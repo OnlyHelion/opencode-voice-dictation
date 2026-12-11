@@ -122,3 +122,32 @@ issue19-host-composer.md, issue29-composer-scroll.md).
   gated on a real occurrence's renderer.log. Next after the hand-checks:
   push main (8 commits ahead of origin after this record) and close the
   three issues on user confirmation.
+- #29 HAND-CHECK FAILED + blind spot closed (~23:00, coordinator + agent):
+  the user's long-dictation repro ran on the d06235e bundle (Desktop cold
+  start 22:51:33; renderer.log run 20261211T215133: [dictation] gate/tick
+  lines fired normally - tick rejects at consecutive 1 = transient churn,
+  NOT the #28 freeze; RO-loop errors 22:55:41/22:56:07/22:56:46; ZERO
+  follow output = the #28-pattern blind spot). Asar unchanged since 12-09:
+  the DOM facts are current ("v2.4.5" in the notes = the core version,
+  the shell is 2.5.1; composer-scroll/editor verified present in the
+  running build). Commit 2f0a313: lean permanent `[dictation] follow`
+  diagnostics - attach identity + scroller multiplicity (wrong-instance
+  detection), every reveal decision incl. delta=0 (fired-but-decided vs
+  never-fired), once-per-path drift skips, pin transitions (accidental
+  unpin), stop; NO behavior change (pure seam + tests untouched,
+  102/102 re-run, bundle carries the strings); debugging.md "no
+  element-level DOM access" bullet fixed. FIELD REPRO PENDING: restart +
+  one long dictation without touching the scroll; the log attributes the
+  failure, then the fix lands against evidence.
+- Hand-check open items (2026-12-11): #16 pending user confirmation
+  (whisper sentences + "Swordfish" in the FINAL transcript? the gate log
+  shows pure whispers under the post-gain SOUND_LEVEL - quiet words are
+  meant to survive via whole-buffer re-decode + the final pass); #19
+  quick stop PASSED (user), stored-draft test explained (pending user
+  run), and the user found a switch UX wart: the toast says dictation
+  stopped while the pill keeps listening (recording continues by design,
+  delivery blocked, nothing said afterwards lands). Proposal on the table:
+  make a switch END the whole session (user decision pending) +
+  clarification asked (were the pre-switch words still in session A on
+  return?). NOTHING pushed (main 9 ahead after 2f0a313, 10 after this
+  record).
