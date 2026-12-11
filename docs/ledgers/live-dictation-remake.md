@@ -222,12 +222,42 @@ tickets (grilling gate).
 - Remaining: user Desktop hand-check (toggle on/off, both triggers, pause
   steadiness); the formal hand-check gates the release (#12).
 
+## Ticket #9 done (2026-12-11) - final pass rides the resident engine
+
+- Branch ticket-9-final-pass @ dac1a5a (base a6d4b2d = integration tip; its
+  own merge of the integration branch was a no-op). Clean tree, DCO signed,
+  dist rebuilt + committed (6 files, +271/-40). Merged as b97c232 (--no-ff).
+- trimTrailingSilence revived in src/wav.ts (behavior verbatim from 577826c:
+  chunk scan, threshold + pad, undefined = no sound); rationale comment
+  adapted (decode latency, not whisper hallucination). +5 tests in
+  test/wav.test.ts: 3 revived pre-removal cases + pad-protects-word-ending +
+  cuts-only-trail (both mutation-checked to bite). Suite 49/49.
+- transcribeFinal (src/live-server.ts) is the new `transcribe` Ipc body: trim
+  -> min-sample guard -> ride the resident server (waits out an in-progress
+  start; drains an in-flight tick utterance, bounded) -> CLI fallback verbatim
+  whenever the server is unavailable. "" = nothing to transcribe -> the
+  window's "No speech detected" toast unchanged; silence-only -> "" in 1 ms
+  with no engine call.
+- Teardown evolved: endLive(keepServer) - finish() rides the server and stops
+  it in a finally once the final decode settles; discard() stops immediately.
+  Draft replacement: live session -> setText(baseline + final) on the session
+  composer (no seam); non-live -> insert-at-cursor exactly as today.
+- Probe evidence (%TEMP%\opencode\ticket9-probe\): post-stop wait median
+  1695 ms (cold CLI) -> 104 ms (trim + ride), same transcript, 0 orphans;
+  tail caught (last draft ended "...the sun sets.", final = full sentence,
+  251 ms); server killed before stop -> transcript still arrived via CLI;
+  stop-time race drained (healthy server not killed, both texts correct).
+- Scope held: residency/idle/orphan-proofing = #10; cancel-restore/Enter =
+  #11; existing final-pass guarantees unchanged (guards, quotes, timeouts).
+- Pre-check OK, awaiting user Desktop hand-check: draft replaced in place,
+  tail catching, faster post-stop wait, toggle-off behavior identical.
+
 ## Next
 
-- Frontier: #9 (final pass rides the resident engine, trailing silence
-  trimmed). Chain #9 -> #10 -> #11 -> #12; #12 gated on the user Desktop
+- Frontier: #10 (engine lifecycle: residency, orphan-proofing, graceful
+  degradation). Chain #10 -> #11 -> #12; #12 gated on the user Desktop
   hand-check (spec #7 watch list).
-- Integration branch live-dictation-remake @ bcfac53 (merge #8). Worktrees:
-  K:\wt\8 done (cleanup after the chain); K:\wt\9 on ticket-9-final-pass.
-- Ticket #8 evidence + hand-check list: the implementer notes at
-  %TEMP%\opencode\live-dictation-remake-notes\ticket-8-implementer-log.md.
+- Integration branch live-dictation-remake @ b97c232 (merge #9). Worktrees:
+  K:\wt\8 + K:\wt\9 done (cleanup after the chain); K:\wt\10 next.
+- Evidence + hand-check lists: implementer notes at
+  %TEMP%\opencode\live-dictation-remake-notes\ticket-{8,9}-implementer-log.md.
