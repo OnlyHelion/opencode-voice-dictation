@@ -271,6 +271,36 @@ unchanged -> docs/ledgers/archive/live-dictation-remake-tickets.md.
   no runtime issue). Notes: %TEMP%\opencode\live-dictation-remake-notes\
   code-review-{standards,spec}.md + code-review-fixes-log.md.
 
+## Hand-check results (2026-12-11, user Desktop test @ 884ce0c) - loop step 1
+
+- PASS: #2 hold-to-dictate live draft; #3 pause leaves the draft steady; #8
+  residency cycle ("waited two minutes and it went offline and now it's back").
+- Concern A - draft churn + word loss: "completely represses [replaces]
+  everything ... every second, instead of adding chunks"; the constant
+  rewriting hides the final pass (#4) and "removed my alright" (#5 note - a
+  spoken word vanished between updates). Code grounding: liveTick (gui.tsx:
+  251-263) re-decodes the WHOLE buffer each tick; runUtterance (:269-295)
+  replaces the entire draft with the latest decode (session.draft = text;
+  setText(baseline+draft)). Churn is inherent to whole-buffer re-decode; early
+  decodes are unstable so words appear/disappear between updates. Whether the
+  final pass also drops the word is unknown (it decodes the full WAV).
+- Concern B - cancel undiscoverable: "Don't actually know how to cancel.
+  Doesn't look like I really can." Code grounding: command "cancel" (gui.tsx:
+  636-643, title "Dictation: cancel recording", `if (recording) discard()`)
+  has NO bind field and no visible affordance - palette-only. discard()
+  (:305-329) restores the baseline exactly and toasts nothing.
+- Concern C - engine memory growth: ~944 MB -> 1.15 GB observed; "grows even
+  when not talking ... grows the longer you talk". Window-side buffer is ~19 MB
+  f32 at the 5-min cap (live-session.ts blocks) - the 1 GB is engine-side.
+  Investigate: bounded onnxruntime arena growth vs leak; the "grows while idle"
+  part is suspicious (gating should prevent decodes during silence).
+- AMBIGUOUS - ask user: #7 toggle off "doesn't look like it's auto-dictated" -
+  did they record and expect a transcript (possible regression in the non-live
+  path), or expect NO live draft (correct)? Also #5: did Enter actually stop
+  the session? Enter grounding (gui.tsx:553-579): plain Enter while recording
+  or busy blocks the send and stops the recording (toggle()).
+- #9 long recording: user skipped.
+
 ## Next
 
 - Code-review pass DONE (fixes merged d1497bf). #8-#11 + the review fixes are
