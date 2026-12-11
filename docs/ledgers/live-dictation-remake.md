@@ -252,12 +252,58 @@ tickets (grilling gate).
 - Pre-check OK, awaiting user Desktop hand-check: draft replaced in place,
   tail catching, faster post-stop wait, toggle-off behavior identical.
 
+## Ticket #10 done (2026-12-11) - engine lifecycle: residency, orphan-proofing, degradation
+
+- Branch ticket-10-engine-lifecycle @ 1d22488 (base 1864e4f = integration tip;
+  its own merge was a no-op). Clean tree, DCO signed, dist rebuilt + committed
+  with source (3 files, +428/-61). Merged as 643a3e6 (--no-ff). Suite 49/49
+  (lifecycle glue is probe-covered per spec #7 Testing Decisions).
+- Residency: transcribeFinal's finally arms a 120 s unref'd idle timer when
+  the slot is alive (live-server.ts IDLE_TIMEOUT_MS/armIdleTimer), generation-
+  captured so a stale timer cannot kill a taken slot; startLiveServer reuses a
+  live slot instantly (probe: 0 ms, same pid - base respawned in 1642 ms).
+  Cancel/discard keeps the immediate stop (recorded decision: an abandoned
+  session does not hold ~750 MB); finish() no longer stops the server.
+- Orphan-proofing: named-pipe liveness watchdog - main holds an unref'd
+  \\.\pipe server, a powershell.exe child (-EncodedCommand, base64 UTF-16LE)
+  blocks on Read; main's death (any cause) breaks the pipe -> watchdog kills
+  the engine -> exits. Every engine-death path disarms (killSlot, start
+  failure, stopped-mid-start, ws.onclose, proc close); late connect after
+  disarm gets an immediate disarm (no recycled-pid kill). Not a job object:
+  Node has no API + repo forbids native deps; not node-as-watchdog: a
+  name-kill of all OpenCode.exe would take it down (powershell survives).
+  PS 5.1 gotcha, probe-verified: the 5-arg NamedPipeClientStream ctor does
+  not exist there (4-arg works) - using it crashed every watchdog.
+- Guards + degradation: poison-once explicit (start failure, utterance
+  failure, dead slot -> poisoned; reset at the next startLiveServer). Ipc
+  start output -> { ok, reason? }; window warmServer toasts once + serverDown
+  stops ticking (no retry spam); runUtterance catch toasts once + freezes
+  the last good draft; shared `toasted` flag makes the start-vs-tick race
+  exactly-one. ws.onclose now also kills the process (no leak on a dropped
+  connection, e.g. over-length utterance).
+- Probe evidence (%TEMP%\opencode\ticket10-probe\): base RED (6 failures).
+  GREEN: idle kill at ~120 s + RAM released; respawn tick during warm-up
+  waited 1652 ms, full transcript (no words lost); hard-kill of main ->
+  engine gone +288 ms, 0 orphans/watchdogs (pipe-break proven in isolation,
+  ~13 ms; harness caveat: it reclaims killed processes' descendants anyway -
+  plain-child control); spawn failure: { ok:false, reason } in 2 ms, 5
+  utterance calls fail in 0 ms, 0 spawns, CLI final delivered; mid-session
+  taskkill: one readable failure, poison quoted x5, 0 respawns, CLI final
+  delivered, new session retries; stop-mid-start: discarded, nothing left,
+  later session works.
+- RAM: engine 748 MB working set resident (spec ~650 MB-1 GB), watchdog
+  +79 MB while resident; both released after idle/stop.
+- Scope held: #11 (semantics) + #12 (docs) untouched; #8/#9 guarantees ride
+  along (toggle-off byte-identical; guards/quotes/timeouts/trim/CLI fallback).
+- Pre-check OK, awaiting user Desktop hand-check: instant second session,
+  warm-up hidden after idle, no orphan after app close, RAM freed after ~2 min.
+
 ## Next
 
-- Frontier: #10 (engine lifecycle: residency, orphan-proofing, graceful
-  degradation). Chain #10 -> #11 -> #12; #12 gated on the user Desktop
+- Frontier: #11 (dictation session semantics: Enter-to-stop, cancel-restore,
+  long recordings). Chain #11 -> #12; #12 gated on the user Desktop
   hand-check (spec #7 watch list).
-- Integration branch live-dictation-remake @ b97c232 (merge #9). Worktrees:
-  K:\wt\8 + K:\wt\9 done (cleanup after the chain); K:\wt\10 next.
+- Integration branch live-dictation-remake @ 643a3e6 (merge #10). Worktrees:
+  K:\wt\8-10 done (cleanup after the chain); K:\wt\11 next.
 - Evidence + hand-check lists: implementer notes at
-  %TEMP%\opencode\live-dictation-remake-notes\ticket-{8,9}-implementer-log.md.
+  %TEMP%\opencode\live-dictation-remake-notes\ticket-{8,9,10}-implementer-log.md.
