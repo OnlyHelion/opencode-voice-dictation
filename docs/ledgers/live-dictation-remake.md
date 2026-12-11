@@ -250,3 +250,17 @@ issue19-host-composer.md, issue29-composer-scroll.md).
     reported, out of scope. The #31 AGENT RESUMED for the fix (gui.tsx
     context warm; notes file issue32-toast-truncation.md). a9bdeba + the
     #32 fix push together after the hand-checks clear.
+- #32 DONE (code) + VERIFIED: commit bfdf951 on main (agent-delegated
+  (resumed #31 agent), coordinator-verified 2026-12-11 - diff read
+  (strings-only: the two stop notices became ToastOptions objects with
+  the filed wording, call sites pass them through, clipboard fallback
+  restructured inline; short titles + dynamic error toasts untouched),
+  notes read, suite 104/104 re-run, tree clean, hook green). Title
+  sharing is safe per the host-apis replacement rule (only an IDENTICAL
+  toast replaces; the descriptions differ). No test/doc changes needed
+  (grep-verified by the agent). HELD for the same push as a9bdeba.
+  User next: RESTART Desktop, combined hand-check - switch mid-
+  dictation (toast reads in full: "Dictation stopped" + description;
+  pill drops; mic cold), then #31 steps 2-3 (A's words intact on
+  return; no zombie after the switch). On pass: push a9bdeba +
+  bfdf951 + ledger, close #31 + #32.
