@@ -534,3 +534,16 @@ Auto-append replaced by Keep filling + Stop-on-empty; Baseline/Final
 pass/Cursor session updated. Suite 79 -> 81. Gates green, dist
 committed. Noted for #12: the #23 notice wording ("cursor mode") now
 also covers edited sessions with a broken block - reword.
+
+## Branch cleanup after v0.6.0 (2026-12-11, user request)
+
+Deleted local branches after the release. Merged (git branch -d):
+live-dictation-remake @ 7cab265, parakeet-backend @ 18d73dc. Force-deleted
+(-D, superseded port-era work; every feature re-implemented in main -
+mic picker, silence trim, listening timer, recording cap, README rows -
+the exact patches predate the Parakeet rewrite): windows-live-dictation
+@ 6fad55c, windows-live-dictation-v2 @ dc1dbc5. Deleted on origin:
+parakeet-backend, windows-live-dictation, windows-live-dictation-v2.
+main's upstream repointed from fork/main (the archived old repo) to
+origin/main. Hashes recorded here so any tip stays recoverable from the
+object store. fork/* and upstream/* remote refs left untouched.
