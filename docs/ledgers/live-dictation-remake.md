@@ -311,27 +311,39 @@ end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
   the rendered draft's END.
 - C (normal end-dictation + repair): PASS. D (cancel restores): PASS.
 
+## Retest 4 (2026-12-11, user) - A/A2/B PASS; freeze in pure dictation = #24
+
+- A (between-sessions gap fill): PASS - words at cursor, NO notice (#23
+  works). A2 (mid-session click): PASS. B (auto-append): PASS - no
+  doubling (#22 works). C/D not reported (ask).
+- FREEZE during B (PURE dictation, no edit ever happened): live words
+  stopped after "...I'm gonna edit out"; everything else appeared only
+  at the final pass. Mechanism CONFIRMED by code-read:
+  recoverSingleRevision aligns words POSITIONALLY - a word-count-
+  changing head revision (gonna -> going to; numbers) shifts every
+  following word -> "rephrase" guard -> permanent tick rejection. Same
+  root cause as retest 2's speed wobble. -> #24 filed (ready-for-agent,
+  dispatched -> K:\wt\24 fix-24-freeze): LCS head alignment with tuned
+  coverage threshold; probe-first (fix18-probe harness + segmentation
+  content); absorbs the wobble work item.
+- User chose KEEP FILLING AT THE CURSOR for mid-dictation edits (keeps
+  live words at the cursor; replaces #17 silent yield + #21 auto-append
+  delivery): -> #25 filed (needs-info; clear-edge question pending:
+  empty composer = refill or stop?). Design sketch in the issue body.
+- #17/#18/#21/#22/#23 stay OPEN: features pass, but #24+#25 change
+  delivery semantics again; resolve at the final retest.
+
 ## Next
 
-- #22 MERGED (91c0576 via 7aaa57e): spokenAfter LCS seam (sig norms,
-  punctuation never anchors; 800-word transcript aligns in 3.4 ms).
-  Suite 73/73.
-- #23 MERGED (b6e51ee via 746214b): placeCorrection - contiguous,
-  uniquely-located block gets the corrected final in place; ambiguous /
-  scattered keep words + notice; no-change corrections skip the write
-  (no cursor reset). GLOSSARY: final pass + cursor session updated.
-  Suite 74/74.
-- Retest 4 list delivered (restart Desktop): A' between-sessions gap
-  fill -> words at cursor AND NO notice; A2 mid-session click (clarify
-  what "You're now above" meant); B' auto-append (dictate, delete a
-  word, keep speaking, stop -> post-edit words appended ONCE); C normal;
-  D cancel.
-- #2 intermittent stalls: after retest 4 passes (tick flow changed;
-  > =2-revision re-freeze lives in the new flow).
-- #17/#18/#21/#22/#23 stay OPEN until retest passes. #12 (copy +
-  release v0.6.0) gated on retest 4 + #2.
-- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 = trace
-  edges (needs-triage).
-- Integration branch live-dictation-remake @ 746214b + this ledger
-  commit. Worktrees K:\wt\8-21 idle; K:\wt\20 + K:\wt\22 merged (reuse
-  or clean at release).
+- #24 IN FLIGHT (K:\wt\24): freeze fix (probe reproduce -> LCS recovery
+  -> tests -> gates).
+- #25 after #24 merges (both touch the tick flow; serialized): user
+  answer on the clear edge pending, then dispatch.
+- Retest after #24+#25: A/B/A2 re-verify + freeze scenario (dictate a
+  gonna/numbers passage -> words keep flowing) + C (normal repair) + D
+  (cancel) confirmation.
+- #12 (copy + release v0.6.0) gated on that retest.
+- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 =
+  trace edges (needs-triage; #25's session-switch guard builds on it).
+- Integration branch live-dictation-remake @ 7d2c548. Worktrees:
+  K:\wt\24 in flight; K:\wt\8-22 idle/merged (clean at release).
