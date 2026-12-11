@@ -295,57 +295,50 @@ Replaces #17b's clipboard delivery (user: post-edit words "don't get
 added"). spokenAfter pure seam + finish() yield branch appends at the
 end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
 
-## Retest 3 (2026-12-11, user) - A core WORKS; B fails (#22); A notice (#23); C/D pass
+## Retest 3 + Retest 4 - ARCHIVED (A/A2/B/C/D pass; freeze -> #24; keep-filling -> #25)
 
-- A (between-sessions gap fill): words land at the cursor - the core
-  feature works. But the "cursor mode - corrections off" notice fired on
-  the PRIMARY workflow: "this doesn't need to happen... Only maybe while
-  you move the cursor while live speaking. Not while a dictation starts."
-  -> #23: repair in place when the placed block is contiguous + uniquely
-  locatable (no notice); scattered placements keep words + notice.
-- A2 (mid-session click): report ambiguous ("You're now above"); asked.
-- B (#21 auto-append): FAILED - "Looks like it all just got doubled up
-  instead." Mechanism confirmed by simulation: spokenAfter's sig-LCP seam
-  stops at the first revised word in the final decode and appends the
-  whole tail - most of it already on screen. -> #22: LCS seam anchored on
-  the rendered draft's END.
-- C (normal end-dictation + repair): PASS. D (cancel restores): PASS.
+Details in archive/live-dictation-remake-tickets.md.
 
-## Retest 4 (2026-12-11, user) - A/A2/B PASS; freeze in pure dictation = #24
+## #24 MERGED (0221d42 via fix-24-freeze 58c9339) - freeze fix + review
 
-- A (between-sessions gap fill): PASS - words at cursor, NO notice (#23
-  works). A2 (mid-session click): PASS. B (auto-append): PASS - no
-  doubling (#22 works). C (normal repair): PASS. D (cancel): PASS.
-- FREEZE during B (PURE dictation, no edit ever happened): live words
-  stopped after "...I'm gonna edit out"; everything else appeared only
-  at the final pass. Mechanism CONFIRMED by code-read:
-  recoverSingleRevision aligns words POSITIONALLY - a word-count-
-  changing head revision (gonna -> going to; numbers) shifts every
-  following word -> "rephrase" guard -> permanent tick rejection. Same
-  root cause as retest 2's speed wobble. -> #24 filed (ready-for-agent,
-  dispatched -> K:\wt\24 fix-24-freeze): LCS head alignment with tuned
-  coverage threshold; probe-first (fix18-probe harness + segmentation
-  content); absorbs the wobble work item.
-- User chose KEEP FILLING AT THE CURSOR for mid-dictation edits (keeps
-  live words at the cursor; replaces #17 silent yield + #21 auto-append
-  delivery) + CLEAR-EDGE DECISION: an empty composer STOPS dictation
-  (deliberate silence beats refilling): -> #25 design COMPLETE
-  (ready-for-agent, blocked-by #24 - serialized, both touch the tick
-  flow). Design sketch in the issue body.
-- #17/#18/#21/#22/#23 stay OPEN: features pass, but #24+#25 change
-  delivery semantics again; resolve at the final retest.
+- Probe (real engine, 71 s TTS: gonna/wanna + "5.0"): BASE reproduces
+  the freeze - renders @2-14 s, stable number reformat "5." -> "5.0," @16 s
+  kills all 27 remaining ticks. Fix replay: 35/35 ticks render, maxGap
+  2 s. Outputs: %TEMP%\opencode\fix24-probe\.
+- Fix: third recovery path recoverByWordAlignment - word-level LCS (shared
+  alignWords helper extracted from #22's seamWord; spokenAfter rides it),
+  coverage threshold LCS_COVERAGE = 0.75 (reject band 22-67%, accept band
+  89.5-98.3%; asymmetric costs: wrong-reject = permanent freeze,
+  wrong-accept = post-seam words only). #18's single-revision path KEPT
+  (its seam skips the revised word; LCS raw tail would re-append it).
+  Mid-word continuation at the LCS boundary is threshold-exempt
+  (self-validating). boundarySuffix carries the #18 seam rules. Suite
+  74 -> 79 (5 new blocks, none existing adapted). GLOSSARY updated.
+- Coordinator review: code + GLOSSARY + tests verified; merge gates
+  79/79 + check 0. Residual risks: (1) a revision at the rendered TAIL
+  can transiently duplicate the revised word ("gonna going to") until
+  the final pass repairs - accepted caveat, documented in code; the
+  duplication does not cascade (rendered grows past it). (2) Theoretical
+  deadlock: short rendered (< ~4 significant words) + >=2 stable
+  revisions keeps coverage under threshold -> freeze; probe never hit
+  it; WATCH in retest. (3) Probe never produced a literal gonna->
+  going-to flip (same positional-shift mechanism exercised via the
+  number reformat).
 
 ## Next
 
-- #24 IN FLIGHT (K:\wt\24): freeze fix (probe reproduce -> LCS recovery
-  -> tests -> gates).
-- #25 after #24 merges (design complete incl. clear=stop; dispatch
-  then): serialized with #24 (tick flow).
-- Retest after #24+#25: A/B/A2 re-verify + freeze scenario (dictate a
-  gonna/numbers passage -> words keep flowing) + C (normal repair) + D
-  (cancel) confirmation.
-- #12 (copy + release v0.6.0) gated on that retest.
+- #25 DISPATCHED (K:\wt\25 fix-25-keep-filling @ 0221d42): keep
+  filling at cursor + clear=stop + session-switch guard; removes the
+  silent yield and #21's spokenAfter/auto-append delivery; finish =
+  linear+unedited repair else placeCorrection; cancel guard is
+  edit-aware. Design + edge list in the dispatch brief and issue #25.
+- Retest after #25 merges: freeze scenario (contractions/numbers
+  passage -> words keep flowing), edit-continues-live, clear=stop +
+  notice, cancel-after-edit leaves text, A/A2/C quick re-verify.
+- #12 (copy + release v0.6.0) gated on that retest. #17/#18/#21/#22/
+  #23/#24 resolve at it (#21's delivery is superseded by #25).
 - Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #19 =
-  trace edges (needs-triage; #25's session-switch guard builds on it).
-- Integration branch live-dictation-remake @ 7d2c548. Worktrees:
-  K:\wt\24 in flight; K:\wt\8-22 idle/merged (clean at release).
+  trace edges (needs-triage; #25 builds its switch guard on top).
+- Integration branch live-dictation-remake @ 0221d42 + this ledger
+  commit. Worktrees: K:\wt\25 in flight; K:\wt\8-22 + K:\wt\24
+  idle/merged (clean at release).

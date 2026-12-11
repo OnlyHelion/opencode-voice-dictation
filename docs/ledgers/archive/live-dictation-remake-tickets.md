@@ -441,3 +441,43 @@ by the ledger size guard. Unchanged; archived 2026-12-11.
   reshaped (yield decision -> glue). GLOSSARY: linear/cursor session entries.
   Suite 72/72 (2 out, 2 in), check + bundle green, dist committed. Impl
   notes: %TEMP%\opencode\live-dictation-remake-notes\fix-20-impl.md.
+
+## Retest 3 (2026-12-11, user) - A core WORKS; B fails (#22); A notice (#23); C/D pass
+
+- A (between-sessions gap fill): words land at the cursor - the core
+  feature works. But the "cursor mode - corrections off" notice fired on
+  the PRIMARY workflow: "this doesn't need to happen... Only maybe while
+  you move the cursor while live speaking. Not while a dictation starts."
+  -> #23: repair in place when the placed block is contiguous + uniquely
+  locatable (no notice); scattered placements keep words + notice.
+- A2 (mid-session click): report ambiguous ("You're now above"); asked.
+- B (#21 auto-append): FAILED - "Looks like it all just got doubled up
+  instead." Mechanism confirmed by simulation: spokenAfter's sig-LCP seam
+  stops at the first revised word in the final decode and appends the
+  whole tail - most of it already on screen. -> #22: LCS seam anchored on
+  the rendered draft's END.
+- C (normal end-dictation + repair): PASS. D (cancel restores): PASS.
+
+## Retest 4 (2026-12-11, user) - A/A2/B PASS; freeze in pure dictation = #24
+
+- A (between-sessions gap fill): PASS - words at cursor, NO notice (#23
+  works). A2 (mid-session click): PASS. B (auto-append): PASS - no
+  doubling (#22 works). C (normal repair): PASS. D (cancel): PASS.
+- FREEZE during B (PURE dictation, no edit ever happened): live words
+  stopped after "...I'm gonna edit out"; everything else appeared only
+  at the final pass. Mechanism CONFIRMED by code-read:
+  recoverSingleRevision aligns words POSITIONALLY - a word-count-
+  changing head revision (gonna -> going to; numbers) shifts every
+  following word -> "rephrase" guard -> permanent tick rejection. Same
+  root cause as retest 2's speed wobble. -> #24 filed (ready-for-agent,
+  dispatched -> K:\wt\24 fix-24-freeze): LCS head alignment with tuned
+  coverage threshold; probe-first (fix18-probe harness + segmentation
+  content); absorbs the wobble work item.
+- User chose KEEP FILLING AT THE CURSOR for mid-dictation edits (keeps
+  live words at the cursor; replaces #17 silent yield + #21 auto-append
+  delivery) + CLEAR-EDGE DECISION: an empty composer STOPS dictation
+  (deliberate silence beats refilling): -> #25 design COMPLETE
+  (ready-for-agent, blocked-by #24 - serialized, both touch the tick
+  flow). Design sketch in the issue body.
+- #17/#18/#21/#22/#23 stay OPEN: features pass, but #24+#25 change
+  delivery semantics again; resolve at the final retest.
