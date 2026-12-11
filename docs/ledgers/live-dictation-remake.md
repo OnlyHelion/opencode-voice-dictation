@@ -306,18 +306,32 @@ CONFIRMED; slowness -> #18. Details: archive/live-dictation-remake-tickets.md.
   added to the end" - host insert() may ignore bare-click cursor positions
   (good for yield over-sensitivity; pending user confirmation).
 
+## Fix #17b merged (2026-12-11) - clipboard delivery on yield
+
+- Q&A answers (user): notice WAS seen (yield path works as designed);
+  slowness is "steady but delayed" (fed to #18); cursor test: host insert()
+  IGNORES bare-click positions (words append at the end, verify passes) -
+  the "misplaced suffix" gap does NOT occur; yield only fires on real
+  edits. "Post-edit speech missing" = REAL delivery gap: speech after the
+  takeover is recorded but delivered nowhere.
+- FIX (coordinator direct, K:\wt\19 fix-17b-yield-clipboard e6e37dc, merged
+  d4d6303): the finish() yield guard now ctx.system.copy(text) + notice
+  "Your edits were kept. The full transcript - including words spoken after
+  you started editing - is on the clipboard." Composer untouched.
+  Auto-appending post-yield speech = follow-up option pending user feedback.
+  Gates 63/63 + check + bundle green, dist committed.
+
 ## Next
 
 - #18 IN FLIGHT -> K:\wt\18 fix-18-growth-rule (quantify revision-blocking;
-  normalised-extension growth rule; TDD seams; invariants: rendered words
-  never rewritten, non-destructive writes, yield/edits-win unchanged).
-  Secondary read-only: finish()/discard() guard-path trace for the user's
-  "throws out anything I changed" report.
-- USER CLARIFICATIONS pending (notification seen? slowness shape? cursor
-  test? final-pass outcome?). Answers may file another ticket (guard bug or
-  yield over-firing) or close this line as by-design + communication.
-- After #18 + clarifications: retest list; then #12 (copy per checklist +
-  #17/#18 behaviour; bump 0.6.0 + annotated tag + push), resolve #8-#12 +
-  spec #7 (cap decision; #17 spec revision), clean up worktrees.
-- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0. #17 open (retest).
-- Integration branch live-dictation-remake @ c0e3d78.
+  "steady but delayed" shape + bare-click finding fed in; normalised-
+  extension growth rule; TDD seams; invariants unchanged). Secondary
+  read-only guard-path trace in parallel.
+- #17b merged (d4d6303): clipboard delivery on yield.
+- #17 stays OPEN: after #18 merges, retest list (growth-rule speed; clean-
+  session repair check; yield + post-edit speech via clipboard; cancel
+  unchanged). Then #12 (copy per checklist + #17/#18 behaviour; bump 0.6.0 +
+  annotated tag + push), resolve #8-#12 + spec #7 (cap decision; #17 spec
+  revision), clean up worktrees.
+- Closed: #13/#14/#15. #16 = quiet-input gain, post-v0.6.0.
+- Integration branch live-dictation-remake @ d4d6303.
