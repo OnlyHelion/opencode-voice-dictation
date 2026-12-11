@@ -289,66 +289,48 @@ archive/live-dictation-remake-tickets.md.
 
 Details in archive/live-dictation-remake-tickets.md.
 
-## #24 MERGED (0221d42 via fix-24-freeze 58c9339) - freeze fix + review
+## #24 + #25 - MERGED (0221d42, 3c4f5eb) - details archived
 
-- Probe (real engine, 71 s TTS: gonna/wanna + "5.0"): BASE reproduces
-  the freeze - renders @2-14 s, stable number reformat "5." -> "5.0," @16 s
-  kills all 27 remaining ticks. Fix replay: 35/35 ticks render, maxGap
-  2 s. Outputs: %TEMP%\opencode\fix24-probe\.
-- Fix: third recovery path recoverByWordAlignment - word-level LCS (shared
-  alignWords helper extracted from #22's seamWord; spokenAfter rides it),
-  coverage threshold LCS_COVERAGE = 0.75 (reject band 22-67%, accept band
-  89.5-98.3%; asymmetric costs: wrong-reject = permanent freeze,
-  wrong-accept = post-seam words only). #18's single-revision path KEPT
-  (its seam skips the revised word; LCS raw tail would re-append it).
-  Mid-word continuation at the LCS boundary is threshold-exempt
-  (self-validating). boundarySuffix carries the #18 seam rules. Suite
-  74 -> 79 (5 new blocks, none existing adapted). GLOSSARY updated.
-- Coordinator review: code + GLOSSARY + tests verified; merge gates
-  79/79 + check 0. Residual risks: (1) a revision at the rendered TAIL
-  can transiently duplicate the revised word ("gonna going to") until
-  the final pass repairs - accepted caveat, documented in code; the
-  duplication does not cascade (rendered grows past it). (2) Theoretical
-  deadlock: short rendered (< ~4 significant words) + >=2 stable
-  revisions keeps coverage under threshold -> freeze; probe never hit
-  it; WATCH in retest. (3) Probe never produced a literal gonna->
-  going-to flip (same positional-shift mechanism exercised via the
-  number reformat).
+#24: LCS head alignment kills the freeze (probe-verified: base froze 27
+ticks, fix rendered 35/35, maxGap 2 s). #25: keep filling at the cursor
+(yielded -> userEdited + stopped + sessionKey guard; textObservation
+seam; spokenAfter removed; finish = linear repair else placeCorrection;
+edit-aware cancel). Details + review notes:
+archive/live-dictation-remake-tickets.md.
 
-## #25 MERGED (3c4f5eb via fix-25-keep-filling ec45677) - keep filling
+## Retest 5 (2026-12-11, user) - 1/3/5/6 PASS; test 2 descope; test 4 -> #26
 
-Coordinator review: full diff verified (tick/finish/discard + seams +
-GLOSSARY + tests). yielded -> userEdited + stopped ("empty"|"switch"|
-"race") + sessionKey identity guard (SessionRef.key; per-tick AND
-finish-time - a post-last-tick switch would otherwise deliver into the
-NEW session via the route-following composer handle). Text divergence
-no longer yields: textObservation pure seam -> edited (keep filling at
-cursor) | stop-empty (rendered words + empty box -> one-time notice,
-never re-insert) | unchanged. Race -> stop + unrecorded. finish():
-stopped-empty/switch/identity-mismatch deliver NOTHING; edited includes
-a between-tick divergence term (the linear repair would erase it);
-unedited-linear -> setText repair; everything else -> placeCorrection
-(#23 unchanged). discard(): baseline restore only when !userEdited &&
-stopped undefined. spokenAfter + wordsWithStart REMOVED (#21 delivery
-superseded); alignWords/splitWords kept (#24). GLOSSARY: Yield +
-Auto-append replaced by Keep filling + Stop-on-empty; Baseline/Final
-pass/Cursor session updated. Suite 79 -> 81. Gates green, dist
-committed. Noted for #12: the #23 notice wording ("cursor mode") now
-also covers edited sessions with a broken block - reword.
+- 1 (freeze): PASS both directions after a transient drop window
+  ("stopped at maybe 20% more and then came back") = the accepted
+  tail-revision transient. Note: composer does not auto-scroll during
+  long dictation (UX item, out of scope). -> #24 CLOSED (verified).
+- 2 (delete mid-word): user could not delete cleanly mid-stream
+  ("it just kind of splits it in half"); DESCOPED by user decision:
+  cursor moves DURING live dictation are not a thing - between sessions
+  (move cursor, start new dictation) is the wanted flow. No code
+  change. -> #25 CLOSED as specified.
+- 3 (type mid-dictation): PASS - words continued after the typed text.
+- 4 (clear): toast fired but recording continued and nothing was added:
+  "it should just stop completely" -> #26: the stop-on-empty tick now
+  tears the WHOLE session down (recording cancelled, meter off, no
+  final pass; cleared box left as-is; notice first). implemented
+  fix-26-clear-stop 5dc0bc7, merged 266f075, gates 81/81. NOTE: the
+  first completion claim for #26 was false (branch never existed);
+  found by the user's retest, implemented for real.
+- 5 (cancel): PASS both ways (untouched -> baseline restored; after
+  edit -> edit + placed words kept).
+- 6 (A/C regression): PASS.
 
 ## Next
 
-- RETEST 5 list delivered (restart Desktop): freeze scenario
-  (contractions/numbers -> words keep flowing); delete-mid-word ->
-  words continue at cursor, stop -> no resurrection + honest notice;
-  type-at-end -> words continue after the typed tail, stop -> splice
-  repair, typed tail survives; clear -> stop notice + no refill;
-  cancel untouched -> baseline, cancel after edit -> text left;
-  A/A2/C quick re-verify.
-- #12 (copy + release v0.6.0) gated on retest 5. Ticket chain at
-  resolution: #17/#21/#22 superseded-by-#25 notes; #18/#23/#24
-  verified by it; #7 spec revision (yield stories -> keep filling);
-  #16 + #19 remain open (post-release / needs-triage).
-- Closed: #13/#14/#15. Integration branch live-dictation-remake @
-  3c4f5eb + this ledger commit. Worktrees K:\wt\8-25 idle/merged
-  (clean at release).
+- User retests test 4 only (restart Desktop): dictate -> clear ->
+  notice -> pill/meter stop immediately -> nothing recorded/written ->
+  later start begins fresh. PASS -> release.
+- Release = #12 (copy: cursor sessions, keep-filling, clear=stop,
+  5-min cap, sensitivity floor, memory; bump 0.6.0 + annotated tag +
+  push), then close #7-#23 chain (#7 spec revision: yield stories ->
+  keep filling; #16 post-release; #19 needs-triage). Reword the #23
+  notice ("cursor mode") for edited sessions. Clean worktrees
+  K:\wt\8-26 at release.
+- Integration branch live-dictation-remake @ 266f075 + this ledger
+  commit. Closed so far: #13/#14/#15/#24/#25/#26.

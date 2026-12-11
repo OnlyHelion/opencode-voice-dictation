@@ -487,3 +487,50 @@ end, two-variant notice. Retest 3 B failed on seam duplication -> #22.
   flow). Design sketch in the issue body.
 - #17/#18/#21/#22/#23 stay OPEN: features pass, but #24+#25 change
   delivery semantics again; resolve at the final retest.
+
+## #24 MERGED (0221d42 via fix-24-freeze 58c9339) - freeze fix + review
+
+- Probe (real engine, 71 s TTS: gonna/wanna + "5.0"): BASE reproduces
+  the freeze - renders @2-14 s, stable number reformat "5." -> "5.0," @16 s
+  kills all 27 remaining ticks. Fix replay: 35/35 ticks render, maxGap
+  2 s. Outputs: %TEMP%\opencode\fix24-probe\.
+- Fix: third recovery path recoverByWordAlignment - word-level LCS (shared
+  alignWords helper extracted from #22's seamWord; spokenAfter rides it),
+  coverage threshold LCS_COVERAGE = 0.75 (reject band 22-67%, accept band
+  89.5-98.3%; asymmetric costs: wrong-reject = permanent freeze,
+  wrong-accept = post-seam words only). #18's single-revision path KEPT
+  (its seam skips the revised word; LCS raw tail would re-append it).
+  Mid-word continuation at the LCS boundary is threshold-exempt
+  (self-validating). boundarySuffix carries the #18 seam rules. Suite
+  74 -> 79 (5 new blocks, none existing adapted). GLOSSARY updated.
+- Coordinator review: code + GLOSSARY + tests verified; merge gates
+  79/79 + check 0. Residual risks: (1) a revision at the rendered TAIL
+  can transiently duplicate the revised word ("gonna going to") until
+  the final pass repairs - accepted caveat, documented in code; the
+  duplication does not cascade (rendered grows past it). (2) Theoretical
+  deadlock: short rendered (< ~4 significant words) + >=2 stable
+  revisions keeps coverage under threshold -> freeze; probe never hit
+  it; WATCH in retest. (3) Probe never produced a literal gonna->
+  going-to flip (same positional-shift mechanism exercised via the
+  number reformat).
+
+## #25 MERGED (3c4f5eb via fix-25-keep-filling ec45677) - keep filling
+
+Coordinator review: full diff verified (tick/finish/discard + seams +
+GLOSSARY + tests). yielded -> userEdited + stopped ("empty"|"switch"|
+"race") + sessionKey identity guard (SessionRef.key; per-tick AND
+finish-time - a post-last-tick switch would otherwise deliver into the
+NEW session via the route-following composer handle). Text divergence
+no longer yields: textObservation pure seam -> edited (keep filling at
+cursor) | stop-empty (rendered words + empty box -> one-time notice,
+never re-insert) | unchanged. Race -> stop + unrecorded. finish():
+stopped-empty/switch/identity-mismatch deliver NOTHING; edited includes
+a between-tick divergence term (the linear repair would erase it);
+unedited-linear -> setText repair; everything else -> placeCorrection
+(#23 unchanged). discard(): baseline restore only when !userEdited &&
+stopped undefined. spokenAfter + wordsWithStart REMOVED (#21 delivery
+superseded); alignWords/splitWords kept (#24). GLOSSARY: Yield +
+Auto-append replaced by Keep filling + Stop-on-empty; Baseline/Final
+pass/Cursor session updated. Suite 79 -> 81. Gates green, dist
+committed. Noted for #12: the #23 notice wording ("cursor mode") now
+also covers edited sessions with a broken block - reword.
