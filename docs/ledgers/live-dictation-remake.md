@@ -292,17 +292,34 @@ suite 57/57. Details: archive/live-dictation-remake-tickets.md.
   checklist (comment filed). #15 resolved + closed. Options not taken: lower
   cap / shorten idle window (functionality trade-offs).
 
+## Retest 1 (2026-12-11, user) - cancel PASS; churn decision reopened as #17
+
+- Retest results: #2 cancel "works" (Escape/pill/PTT) -> #14 RESOLVED +
+  CLOSED. #3 short dictation OK. #4 long recording was done (user dictated
+  at length; no flow complaints).
+- User REOPENED the churn decision: "i dont like how the text keeps getting
+  replaced all the time" + cannot move the cursor and fix earlier text
+  mid-dictation (whisper-era growth-only behaviour was better on this).
+  -> filed #17 (growth-only draft, non-destructive writes). #13's
+  "accept + document" stands reversed on user preference; #17 revises the
+  spec's "wholesale replacement" (lines 101-105) and mid-dictation-edit
+  "accepted limitation" (lines 134-135) decisions.
+- API discovery: Composer.insert() exists - inserts at the user's last
+  cursor (else end), non-destructive, focus stays; no cursor/range read
+  (spec premise half-right). Archaeology: whisper-era draft was append-only
+  via setText (same overwrite limitation existed, but pure growth).
+
 ## Next
 
-- Fix round DONE: #13 closed (decision), #14 merged 150df90 (retest gates
-  its closure), #15 closed (bounded, documented). #16 = quiet-input gain,
-  post-v0.6.0.
-- NOW: retest list delivered to the user (Desktop restart for the new build;
-  cancel via Escape/Cancel pill/PTT; quick regression; optional long
-  recording). Only their result passes.
-- After retest passes: close #14; #12 (copy per its checklist comment; bump
-  0.6.0 + annotated tag + push); resolve #8-#12 (cap decision on #7/#11);
-  clean up worktrees K:\wt\8-15.
-- Integration branch live-dictation-remake @ b55d046.
+- #17 is the frontier: pending USER DECISIONS (final-pass policy for edited
+  sessions; release timing - fix before v0.6.0 or ship then fix). Then
+  dispatch implementer (design + host-behaviour probes + implement + spec
+  revision note), retest, then #12 (copy per its checklist comment; release
+  hygiene v0.6.0), resolve #8-#12 (cap decision on #7/#11), clean up
+  worktrees K:\wt\8-15.
+- Fix round complete: #13 closed, #14 closed (retest passed), #15 closed.
+  #16 = quiet-input gain, post-v0.6.0.
+- Integration branch live-dictation-remake @ e842c09. Worktrees K:\wt\8-15
+  all idle (cleanup after release).
 - Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
   ticket{8,9,10,11}-probe\; review notes code-review-*.md.
