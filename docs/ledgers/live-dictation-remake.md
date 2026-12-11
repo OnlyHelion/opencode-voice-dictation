@@ -269,21 +269,40 @@ Discoverable cancel: bare Escape while recording + visible Cancel pill +
 hinted listening-pill title; new src/keys.ts pure predicates + 8 tests,
 suite 57/57. Details: archive/live-dictation-remake-tickets.md.
 
+## Fix #15 resolved (2026-12-11) - bounded arena high-water, no leak, no code change
+
+- Subagent K:\wt\15 probed through the repo's own live-server glue on real
+  speech (fix15-probe\; notes fix-15-memory-log.md). No code change; branch =
+  integration, gates green.
+- RSS (idle baseline 705 MB): scales with decode length - 30 s: 1043 / 60 s:
+  1530 / 120 s: 2311 / 240 s: ~4000 / 300 s: 4611; two repeated 300 s
+  decodes add deterministic ~+2956 MB steps then go DEAD FLAT (7566-7627 MB
+  sustained, private peak 9235) = onnxruntime arena high-water from decode-
+  length history; not returned until process exit. No idle growth/spikes
+  (2 s + 500 ms sampling); no per-decode creep (20 x 5 s flat at 808); no
+  our-side accumulation (log ring 64 KB cap, server log flat, temp dir
+  cleaned, window buffer ~19 MB cap); no two-engine path (killSlot-before-
+  spawn, generation guard, ws.onclose kill, watchdog); gates correct.
+- 7000 MB sighting explained: single-process high-water on 240-300 s decodes
+  (probe hit 7627 MB the same minute as the sighting; a long final-pass
+  decode also holds 6.7-7.6 GB through the 120 s residency window).
+- DECISION: ACCEPT + DOCUMENT - bounded engine-internal, no onnxruntime
+  hacks; worst case ~25% of this 31 GB machine (paged on 16 GB), released on
+  idle-stop (~2 min)/cancel/exit. Memory behaviour added to the #12 copy
+  checklist (comment filed). #15 resolved + closed. Options not taken: lower
+  cap / shorten idle window (functionality trade-offs).
+
 ## Next
 
-- #13 RESOLVED + CLOSED (churn accept + document; gain scheduled as #16,
-  post-v0.6.0). #14 merged (150df90). #15 IN FLIGHT -> K:\wt\15
-  fix-15-engine-memory (ses_d9b1066eeffedmKcjbt8vLcFkx); follow-up sent with
-  the 7000 MB sighting (peak RSS during long decodes, idle-window check,
-  multi-process check).
-- After #15 lands: verify + merge, ledger, rebuild dist, then a short
-  numbered retest list (#14 cancel affordances + overall behaviour; the
-  7000 MB sighting addressed by #15's findings). Then #12 (docs/copy: 5-min
-  cap, engine ceiling, churn-is-expected, sensitivity floor; release v0.6.0),
-  resolve the remaining tickets (#8-#12, #14, #15; cap decision on #7/#11),
+- Fix round DONE: #13 closed (decision), #14 merged 150df90 (retest gates
+  its closure), #15 closed (bounded, documented). #16 = quiet-input gain,
+  post-v0.6.0.
+- NOW: retest list delivered to the user (Desktop restart for the new build;
+  cancel via Escape/Cancel pill/PTT; quick regression; optional long
+  recording). Only their result passes.
+- After retest passes: close #14; #12 (copy per its checklist comment; bump
+  0.6.0 + annotated tag + push); resolve #8-#12 (cap decision on #7/#11);
   clean up worktrees K:\wt\8-15.
-- Integration branch live-dictation-remake @ 34f4121. Worktrees: K:\wt\8-11 +
-  K:\wt\cr done (cleanup after release); K:\wt\13 clean @ cb13ee0 (no changes
-  - #13 resolved by decision); K:\wt\15 in flight.
+- Integration branch live-dictation-remake @ b55d046.
 - Evidence: implementer notes ticket-{8,9,10}-implementer-log.md; probes
   ticket{8,9,10,11}-probe\; review notes code-review-*.md.
